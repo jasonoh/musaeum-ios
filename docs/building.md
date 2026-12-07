@@ -14,6 +14,16 @@ xcodebuild -project Musaeum.xcodeproj -scheme Musaeum -destination "id=$DEV" tes
 
 Requires Xcode 27+, XcodeGen (`brew install xcodegen`), and **the Mac app running with its server switched on** (Settings → Phone access) for anything that touches the network.
 
+## CI
+
+`.github/workflows/ci.yml` runs one job, `test`, on every pull request and on every push to `main`, on GitHub's `xcode-27` image (Xcode 27.2, the same build as the owner's Mac):
+
+1. Installs XcodeGen 2.46.0 from its release, checked against a pinned SHA-256.
+2. Regenerates the project and fails if `Musaeum.xcodeproj` differs from what `project.yml` produces — the committed project must be `project.yml`'s output.
+3. Resolves the simulator by name **and** runtime to an id (iPhone 18 Pro on iOS 27.0, the device verified above), then runs `xcodebuild … -derivedDataPath DD test`, the same command as the recipe above.
+
+The `main` ruleset requires `test` to pass before a pull request merges. The contract fixtures under `Tests/Fixtures/contract/` are what the suite decodes; CI does not re-extract them from the Mac repo's `docs/rest-api.md`, so a contract change still reaches this repo by running `scripts/vendor-contract-fixtures.sh`.
+
 ## Unsigned build
 
 Nothing here is set up to distribute: **no App Store, no TestFlight, no Ad Hoc or Enterprise profile, no notarisation.** This is an app built and run on one person's own simulator and phone — treat every build of it as unsigned, and as unsuitable for anyone else's device.

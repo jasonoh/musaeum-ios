@@ -1,0 +1,69 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: the job only reads the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # The Xcode 27 image: `docs/building.md` requires Xcode 27+, and the image's
+    # Xcode 27.2 (27B52) is the build the owner's Mac runs.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      # Pinned with its checksum: the generator writes the committed project, so a
+      # different version is a different project, and an unchecked download is a
+      # binary this job would run with the repository checked out.
+      XCODEGEN_VERSION: 2.46.0
+      XCODEGEN_SHA256: 4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
+      # `docs/building.md`'s verified device and runtime (the image carries 27.0 and
+      # 27.2; 27.0 is what the owner's Mac has too). Resolved to an id below,
+      # because `docs/building.md`'s rule holds here too: a name alone is ambiguous
+      # when two runtimes carry the same device.
+      SIM_NAME: iPhone 18 Pro
+      SIM_OS: '27.0'
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install XcodeGen ${{ env.XCODEGEN_VERSION }}
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+
+      # The project is committed output of project.yml (docs/building.md). A file
+      # added without regenerating builds locally from a stale project and is
+      # missing here, or the reverse; either way the diff says which.
+      - name: The committed project is project.yml's
+        run: |
+          xcodegen generate --quiet
+          git diff --exit-code -- Musaeum.xcodeproj
+
+      - name: Pick the simulator
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c '
+          import json, os, sys
+          runtime = "com.apple.CoreSimulator.SimRuntime.iOS-" + os.environ["SIM_OS"].replace(".", "-")
+          devices = json.load(sys.stdin)["devices"].get(runtime, [])
+          ids = [d["udid"] for d in devices if d["name"] == os.environ["SIM_NAME"]]
+          sys.exit("no available %s on %s" % (os.environ["SIM_NAME"], runtime)) if not ids else print(ids[0])
+          ')
+          echo "SIM_ID=$id" >> "$GITHUB_ENV"
+
+      # The gate commands' own derived-data path (DD/, gitignored).
+      - name: Build and test
+        run: |
+          xcodebuild -project Musaeum.xcodeproj -scheme Musaeum \
+            -destination "id=$SIM_ID" -derivedDataPath DD \
+            test
