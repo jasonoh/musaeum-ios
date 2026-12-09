@@ -1,6 +1,6 @@
 # What works today
 
-> Moved verbatim from `README.md` when the README was cut down to a front page. **This text is frozen at slice 6b, with slice 8 and the Ask feature appended.** Later work — slice 5 (sharing a downloaded book out) and slice 7 (shelves), plus fixes — is recorded in `CHANGELOG.md` and `tasks.md`, which are the current record.
+> Moved verbatim from `README.md` when the README was cut down to a front page. **This text is frozen at slice 6b, with slice 8 and the Ask feature appended.** Later work — slice 5 (sharing a downloaded book out), slice 7 (shelves) and slice 9 (reading queues), plus fixes — is recorded in `CHANGELOG.md` and `tasks.md`, which are the current record.
 
 Slice 1 (the _downward_ path): configure and connect, the paginated library as a cover grid, a book's detail, a download into the app's own storage, and the reader opening at the fraction the Mac holds. Books already downloaded are readable with the Mac asleep or off.
 

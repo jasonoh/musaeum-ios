@@ -28,18 +28,19 @@ A reading client for [Musaeum](https://github.com/jasonoh/musaeum-macos). It bro
 
 ## ✨ Features
 
-|                        |                                  |                                                                                                                                                                        |
-| ---------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🔌 **Connect**         | A URL and a token                | Paste what the Mac's Settings shows. The token lives in the Keychain; the check reports the contract version, the book count and whether the library share is mounted. |
-| 🗂️ **Library**         | The whole thing, as a cover grid | The Mac's own eight sort orders and full-text search, so the same query returns the same books in the same order on both machines.                                     |
-| 🔎 **Filters**         | Mirror the Mac's sidebar         | Read status, format, a rating floor, and the library's own authors, series and tags, with the Mac's own counts.                                                        |
-| 📚 **Shelves**         | The Mac's shelves, on the phone  | Scope the list to a shelf, search and filter inside it, and add or remove a book from its page.                                                                        |
-| 📖 **Reader**          | Full-bleed, out of the way       | Tap the middle for contents; tap the edges to turn pages; swipe down to close. Typography matches the desktop: serif or sans, size, spacing, Ink or Paper.             |
-| ⬇️ **Downloads**       | Readable with the Mac asleep     | A book downloaded to the phone stays readable with the Mac shut or off the network entirely.                                                                           |
-| 🔁 **Position**        | Travels both ways                | Opens at the fraction the Mac last recorded, and reports back when you close the book — queued while the Mac is away, ordered so a stale reading can never rewind it.  |
-| ⬆️ **Send to the Mac** | From Files, Safari or Mail       | Pick a book, or share one to Musaeum. It goes through the Mac's own importer, and the row reports what happened in the Mac's own words.                                |
-| 📤 **Share out**       | AirDrop, Mail, Save to Files     | Share a downloaded book under the title and author you know it by, with no extra copy on the phone.                                                                    |
-| 💬 **Ask**             | About the page you're on         | Ask about the page you're on; a model on the Mac answers, and the sheet says what leaves the Mac before you send.                                                        |
+|                        |                                  |                                                                                                                                                                                                           |
+| ---------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🔌 **Connect**         | A URL and a token                | Paste what the Mac's Settings shows. The token lives in the Keychain; the check reports the contract version, the book count and whether the library share is mounted.                                    |
+| 🗂️ **Library**         | The whole thing, as a cover grid | The Mac's own eight sort orders and full-text search, so the same query returns the same books in the same order on both machines.                                                                        |
+| 🔎 **Filters**         | Mirror the Mac's sidebar         | Read status, format, a rating floor, and the library's own authors, series and tags, with the Mac's own counts.                                                                                           |
+| 📚 **Shelves**         | The Mac's shelves, on the phone  | Scope the list to a shelf, search and filter inside it, and add or remove a book from its page. A reading queue opens in its own order, and a held cover moves a book to its top or end.                  |
+| 📖 **Reader**          | Full-bleed, out of the way       | Tap the middle for contents; tap the edges to turn pages; swipe down to close. Typography matches the desktop: serif or sans, size, line height, spacing, Ink or Paper.                                   |
+| 📄 **PDFs**            | Laid out as an EPUB by the Mac   | A book that has a PDF and no EPUB downloads as the Mac's reflow of it, with the Mac's page-count progress while it lays the book out, and opens in the same reader. A PDF the Mac can't lay out says why. |
+| ⬇️ **Downloads**       | Readable with the Mac asleep     | A book downloaded to the phone stays readable with the Mac shut or off the network entirely.                                                                                                              |
+| 🔁 **Position**        | Travels both ways                | Opens at the fraction the Mac last recorded, and reports back when you close the book — queued while the Mac is away, ordered so a stale reading can never rewind it.                                     |
+| ⬆️ **Send to the Mac** | From Files, Safari or Mail       | Pick a book, or share one to Musaeum. It goes through the Mac's own importer, and the row reports what happened in the Mac's own words.                                                                   |
+| 📤 **Share out**       | AirDrop, Mail, Save to Files     | Share a downloaded book under the title and author you know it by, with no extra copy on the phone.                                                                                                       |
+| 💬 **Ask**             | About the page you're on         | Ask about the page you're on; a model on the Mac answers, and the sheet says what leaves the Mac before you send.                                                                                         |
 
 ## 🚀 Getting started
 
@@ -66,9 +67,9 @@ There is no App Store build, no TestFlight, and no release to download. This is 
 
 ## 🧭 Where it stands
 
-The loop works end to end: connect, browse, download, read, report the position back, and send a book to the Mac.
+The loop works end to end: connect, browse, download, read, report the position back, and send a book to the Mac. Shelves, reading queues, PDF-only books (as the Mac's reflow) and Ask are built on top of it.
 
-- ⚠️ **No PDF in the reader yet**: PDFs are served over the wire, but the phone has no PDF engine wired up.
+- ⚠️ **A PDF reads only as the Mac's reflow.** A PDF the Mac can't lay out confidently (no text layer, as in a scan, or a layout it doesn't trust; about a tenth of the library's PDFs) isn't readable on the phone, and the original page view, Readium's PDF navigator, isn't wired up. A PDF-only book downloaded before the reflow existed is still stored as its PDF: remove it and download it again to get the EPUB.
 - ⚠️ **Downloads don't resume.** A dropped download starts again. An interrupted upload starts again too, but the Mac names a book it already has instead of making a second copy.
 - ⚠️ **One book at a time**, and no local library cache: the list on screen comes from the Mac.
 - ⚠️ A file that isn't a file on the phone, such as an undownloaded iCloud Drive placeholder, a Photos item or a link, is reported rather than worked around.
@@ -82,17 +83,19 @@ This repo deliberately doesn't restate the wire. The Mac app serves the HTTP sur
 - **[`docs/rest-api.md`](https://github.com/jasonoh/musaeum-macos/blob/main/docs/rest-api.md)** in the Mac repo: routes, payloads, statuses, auth, failure semantics.
 - **[`scripts/api-smoke.sh`](https://github.com/jasonoh/musaeum-macos/blob/main/scripts/api-smoke.sh)** in the Mac repo: the contract's executable half, which exercises every route against a live app.
 
-The scripts here look for the Mac repo at `../musaeum` by default. If you cloned it as `musaeum-macos`, set `MUSAEUM_REPO` or `MUSAEUM_DOC` to point at it.
+The scripts here look for the Mac repo beside this one at `../musaeum-macos`. If it's elsewhere, set `MUSAEUM_REPO` or `MUSAEUM_DOC` to point at it.
 
 ## 🗺️ Layout
 
 ```
 Musaeum/
   App/                    app entry and the root navigation
-  Core/API/               contract models, the strict decoder, the HTTP client, the cover pipeline
-  Core/Store/             settings (Keychain + UserDefaults), downloads, positions, the report queue, the upload state
-  Core/Reader/            the Readium host and the pure initial-fraction rule
-  Features/               Connect · Library · Detail · Downloads · Reader
+  Core/API/               contract models, the strict decoder, the HTTP client, the cover pipeline, the Ask stream
+  Core/Store/             settings (Keychain + UserDefaults), downloads and the reflow plan, positions, the report queue, uploads, share staging
+  Core/Reader/            the Readium host, typography, the initial-fraction rule, and the Ask session
+  Core/Library/           the shelf scope and the header's reveal rule
+  Core/Theme/             the palette and the wordmark
+  Features/               Connect · Library · Detail · Downloads · Reader · Shared
 Tests/MusaeumTests/       the deciders: contract fixtures, strict decoding, the queue, the two writes
 Tests/Fixtures/contract/  payloads extracted from the contract document by script
 scripts/                  fixture vendoring, and live-probe.sh — the app's own instrument
@@ -104,7 +107,7 @@ docs/                     specs, plans, and the frames each slice's live probe p
 | Document                                                    | What's in it                                                                                             |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | [`docs/building.md`](docs/building.md)                      | Command-line build and test, signing, pointing the app at the Mac                                        |
-| [`docs/what-works-today.md`](docs/what-works-today.md)      | The slice-by-slice account of what was built, frozen at slice 6b                                         |
+| [`docs/what-works-today.md`](docs/what-works-today.md)      | The slice-by-slice account of what was built, frozen at slice 6b with slice 8 (PDFs) and Ask appended    |
 | [`docs/specs/`](docs/specs/) · [`docs/plans/`](docs/plans/) | The client's own design (decisions CD1–CD8 and the measurements behind them) and the plan for each slice |
 | [`docs/evidence/`](docs/evidence/)                          | The frames each slice's live probe produced, with the numbers beside them                                |
 | [`tasks.md`](tasks.md) · [`CHANGELOG.md`](CHANGELOG.md)     | The roadmap and the history                                                                              |
