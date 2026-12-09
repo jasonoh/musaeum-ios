@@ -3,7 +3,7 @@
 # vendor-contract-fixtures.sh — the contract document is the source of this
 # repo's fixtures, not a hand copy of them.
 #
-# `../musaeum/docs/rest-api.md` carries one fenced block per payload, tagged
+# `../musaeum-macos/docs/rest-api.md` carries one fenced block per payload, tagged
 # `json payload=<name>` (and, for a route that takes a body, `json request=<name>`,
 # extracted as `request-<name>.json`), and the Mac repo's own suite parses those same blocks to
 # decide its shaper. This script extracts them here, so the client's decoding
@@ -12,18 +12,18 @@
 # document does not name, is then a failure on one side of the pair rather than a
 # discovery on the phone.
 #
-#   scripts/vendor-contract-fixtures.sh                  # ../musaeum/docs/rest-api.md
+#   scripts/vendor-contract-fixtures.sh                  # ../musaeum-macos/docs/rest-api.md
 #   MUSAEUM_DOC=/path/to/rest-api.md scripts/vendor-contract-fixtures.sh
 #
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DOC="${MUSAEUM_DOC:-$ROOT/../musaeum/docs/rest-api.md}"
+DOC="${MUSAEUM_DOC:-$ROOT/../musaeum-macos/docs/rest-api.md}"
 OUT="$ROOT/Tests/Fixtures/contract"
 
 if [ ! -f "$DOC" ]; then
     echo "no contract document at $DOC" >&2
-    echo "pass it with MUSAEUM_DOC, or clone the Musaeum repo beside this one" >&2
+    echo "pass it with MUSAEUM_DOC, or clone the Mac repo beside this one as musaeum-macos" >&2
     exit 1
 fi
 

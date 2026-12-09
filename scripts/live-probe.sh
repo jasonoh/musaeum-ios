@@ -6,7 +6,7 @@
 # against a real Musaeum, with a number or a frame to show for it. This script is
 # that run, so the next session re-runs it instead of rebuilding it.
 #
-# It needs a Mac-side Musaeum serving the contract (`../musaeum`,
+# It needs a Mac-side Musaeum serving the contract (`../musaeum-macos`,
 # `docs/rest-api.md`). Bring one up on an isolated profile — never the real
 # library — roughly so:
 #
@@ -19,7 +19,7 @@
 #        ('rest_api_enabled','true'),
 #        ('rest_api_token','<openssl rand -hex 32>');"
 #   cp some.epub "$S/library/imports/"
-#   cd ../musaeum && env -u ELECTRON_RUN_AS_NODE MUSAEUM_USER_DATA="$S/profile" npm run dev
+#   cd ../musaeum-macos && env -u ELECTRON_RUN_AS_NODE MUSAEUM_USER_DATA="$S/profile" npm run dev
 #
 # **That recipe is a script now, and it carries one thing the prose could not:
 # a shelf.** `bash scripts/seed-probe-profile.sh` writes the profile (port **8789**
