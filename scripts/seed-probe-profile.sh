@@ -8,10 +8,10 @@
 # thing the prose could not carry: **a shelf**. A scoped screen is a screen a run
 # can only reach if the Mac has a shelf to open, and hand-writing
 # `{library_root}/shelves.json` is the only way to put one there (creating a shelf
-# is the Mac's own UI, `../musaeum/docs/invariants/shelves.md`).
+# is the Mac's own UI, `../musaeum-macos/docs/invariants/shelves.md`).
 #
 #   bash scripts/seed-probe-profile.sh
-#   cd ../musaeum && env -u ELECTRON_RUN_AS_NODE MUSAEUM_USER_DATA=<the profile> npm run dev
+#   cd ../musaeum-macos && env -u ELECTRON_RUN_AS_NODE MUSAEUM_USER_DATA=<the profile> npm run dev
 #
 # What it leaves: a profile whose `app_config` points at its own library root,
 # serves the REST API on **8789** (the owner's packaged app holds 8788 — never
@@ -26,7 +26,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-MAC="${MUSAEUM_REPO:-$(cd "$HERE/../musaeum" && pwd)}"
+MAC="${MUSAEUM_REPO:-$(cd "$HERE/../musaeum-macos" && pwd)}"
 S="${PROBE_ROOT:-$HOME/.hermes/profiles/dev/cache/scratch/ios-probe}"
 PORT="${PROBE_PORT:-8789}"
 BIND="${PROBE_BIND:-$(tailscale ip -4 2>/dev/null | head -n1)}"
