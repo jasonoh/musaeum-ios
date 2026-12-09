@@ -18,6 +18,12 @@ final class BookDetailModel {
         case preparing(ReflowProgress?)
         case done
         case failed(String)
+        /// The Mac looked at this PDF and settled that it cannot lay it out (`422`
+        /// on `format=reflow`). Unlike `failed`, asking again cannot change the
+        /// answer, so the screen offers no download while it holds. It lives as
+        /// long as this screen: the phone keeps no record of the Mac's verdicts
+        /// (invariant 7), so reopening the book asks once more.
+        case refused(String)
     }
 
     private(set) var phase: Phase = .loading
@@ -55,6 +61,16 @@ final class BookDetailModel {
         self.pause = pause
     }
 
+    /// True once the Mac has refused to lay this book out (`Transfer.refused`).
+    var isRefused: Bool {
+        if case .refused = transfer { return true }
+        return false
+    }
+
+    /// Whether the download button offers anything: not while one is in flight,
+    /// and not once the Mac has settled that this PDF cannot be laid out.
+    var canDownload: Bool { !isTransferring && !isRefused }
+
     /// True while a download is in flight, whichever kind.
     var isTransferring: Bool {
         switch transfer {
@@ -68,7 +84,7 @@ final class BookDetailModel {
     /// reflow poll is kept as a cancellable task: an ordinary download keeps running
     /// after the screen goes away and lands in the shared store, as it always has.
     func startDownload(_ book: ContractBook) {
-        guard !isTransferring else { return }
+        guard canDownload else { return }
         switch DownloadPlan.of(book) {
         case .reflow:
             transfer = .preparing(nil)
@@ -229,6 +245,9 @@ final class BookDetailModel {
             if Task.isCancelled || error is CancellationError {
                 transfer = .idle
                 Probe.log("reflow cancelled book=\(book.id)")
+            } else if case ClientError.cannotReflow = error {
+                transfer = .refused((error as? ClientError)?.description ?? String(describing: error))
+                Probe.log("reflow refused book=\(book.id) error=\(error)")
             } else if let error = error as? ClientError {
                 transfer = .failed(error.description)
                 Probe.log("reflow failed book=\(book.id) error=\(error)")
@@ -370,7 +389,7 @@ struct BookDetailScreen: View {
                 } label: {
                     Text("Remove the download").font(.footnote)
                 }
-            } else {
+            } else if !model.isRefused {
                 Button {
                     model.startDownload(model.book ?? book)
                 } label: {
@@ -384,12 +403,15 @@ struct BookDetailScreen: View {
                     .background(Palette.gold, in: .rect(cornerRadius: 12))
                     .foregroundStyle(Palette.ink)
                 }
-                .disabled(model.isTransferring)
+                .disabled(!model.canDownload)
             }
 
             switch model.transfer {
             case let .failed(message):
                 Text(message).font(.footnote).foregroundStyle(Palette.danger)
+            case let .refused(message):
+                // A settled answer, not an error to retry: muted, and no button above it.
+                Text("This PDF can't be read on the phone: \(message).").font(.footnote).foregroundStyle(Palette.muted)
             case let .preparing(state):
                 Text(Self.preparingLine(state)).font(.footnote).foregroundStyle(Palette.muted)
             case .done:

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — 2026-12-09
+
+### Fixed
+
+- **A PDF the Mac can't lay out no longer offers a download that can't work.** When the Mac answered that a PDF-only book has no text it can lay out (a scan, say), the phone showed the Mac's reason in red and left _Download to this phone_ under it, and every tap asked the Mac again for the same answer. Now the button gives way to one quiet line, _This PDF can't be read on the phone_, with the Mac's reason. Any other failure, such as the Mac dropping off mid-pass, still offers the download, because trying again can work. Reopening the book asks once more, since the phone keeps no record of the Mac's verdicts. 349 cases, 0 failures; each of the three cases that decide it fails on its own break and on no other.
+
 ## [Unreleased] — 2026-11-18
 
 ### Added
