@@ -139,14 +139,53 @@ final class ReflowDetailModelTests: XCTestCase {
 
         await model.download(book)
 
-        guard case let .failed(message) = model.transfer else { return XCTFail("expected failed, got \(model.transfer)") }
+        guard case let .refused(message) = model.transfer else { return XCTFail("expected refused, got \(model.transfer)") }
         XCTAssertTrue(message.contains("scanned pages with no text"), message)
+        XCTAssertFalse(model.canDownload)
         XCTAssertFalse(downloads.isDownloaded(book.id))
         let books = downloads.fileURL(for: book.id)
         XCTAssertNil(books)
         let staged = try FileManager.default.contentsOfDirectory(
             at: roots[0].appendingPathComponent("Books"), includingPropertiesForKeys: nil)
         XCTAssertEqual(staged, [])
+    }
+
+    func testATapAfterARefusalAsksTheMacNothing() async throws {
+        let body = try bookJSON(formats: #"["pdf"]"#, available: true)
+        let book = try decode(body)
+        let model = model(store()) { request in
+            if request.url?.path.hasSuffix("/file") == true {
+                return .init(status: 422, body: Data(#"{"error":"cannot reflow","reason":"no page carries a text layer"}"#.utf8))
+            }
+            return request.url?.path.hasSuffix("/cover") == true ? .init(status: 404) : .init(status: 200, body: body)
+        }
+        await model.download(book)
+        guard case .refused = model.transfer else { return XCTFail("expected refused, got \(model.transfer)") }
+        let before = StubURLProtocol.requests.count
+
+        model.startDownload(book)
+        try await Task.sleep(for: .milliseconds(150))
+
+        XCTAssertEqual(StubURLProtocol.requests.count, before)
+        XCTAssertNil(model.downloadTask)
+        guard case .refused = model.transfer else { return XCTFail("expected refused, got \(model.transfer)") }
+    }
+
+    func testAFailureThatIsNotARefusalStillOffersTheDownload() async throws {
+        let body = try bookJSON(formats: #"["pdf"]"#, available: true)
+        let book = try decode(body)
+        let model = model(store()) { request in
+            if request.url?.path.hasSuffix("/file") == true {
+                return .init(status: 500, body: Data(#"{"error":"internal"}"#.utf8))
+            }
+            return request.url?.path.hasSuffix("/cover") == true ? .init(status: 404) : .init(status: 200, body: body)
+        }
+
+        await model.download(book)
+
+        guard case .failed = model.transfer else { return XCTFail("expected failed, got \(model.transfer)") }
+        XCTAssertFalse(model.isRefused)
+        XCTAssertTrue(model.canDownload)
     }
 
     func testAnOrdinaryBookStillDownloadsItsFirstFormat() async throws {
