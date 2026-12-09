@@ -52,12 +52,16 @@ final class ContractDecodeTests: XCTestCase {
     func testHealthDecodes() throws {
         let health = try decode(Health.self, "health")
         XCTAssertEqual(health.apiVersion, 1)
-        // The document's own block, which moved 0.1.0 → 0.5.0 without the
-        // fixtures being re-vendored: the re-vendor of 2026-09-28 (the shelves
-        // slice) brought it up to date and this assertion was the one stale
-        // thing it exposed. It asserts **the document's value**, never a
-        // version this app remembers the Mac having.
-        XCTAssertEqual(health.version, "0.5.0")
+        // The document's example `version` is the Mac's release number, and the
+        // Mac's release-please rewrites it on every release (Mac `0b03a7c`), so a
+        // pinned literal broke on every re-vendor: 0.1.0 → 0.5.0 on 2026-09-28,
+        // 0.5.0 → 0.11.1 on 2026-12-09. The app decides nothing on it
+        // (`apiVersion` is the gate), so this asserts its shape, a non-empty
+        // MAJOR.MINOR.PATCH, and never a particular release.
+        XCTAssertNotNil(
+            health.version.wholeMatch(of: /\d+\.\d+\.\d+/),
+            "health.version \"\(health.version)\" is not MAJOR.MINOR.PATCH"
+        )
         XCTAssertEqual(health.books, 7100)
         XCTAssertEqual(health.library, .online)
     }
