@@ -110,7 +110,19 @@ final class UploadModel {
 
     private(set) var phase: Phase = .idle
 
-    init() {
+    /// How long a success stays on screen before the row clears itself. A refusal
+    /// stays until the reader acts on it: it is the one that has something to say.
+    private let successLinger: Duration
+    private let pause: @Sendable (Duration) async throws -> Void
+    /// The pending clear of a success, cancelled by anything that moves the row on.
+    private var clearTask: Task<Void, Never>?
+
+    init(
+        successLinger: Duration = .seconds(4),
+        pause: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+    ) {
+        self.successLinger = successLinger
+        self.pause = pause
         // A copy in the outbox belongs to no send — see `UploadFile.sweepOutbox`.
         UploadFile.sweepOutbox()
     }
@@ -161,7 +173,7 @@ final class UploadModel {
         case .sending: "Sending…"
         case let .settled(outcome):
             switch outcome {
-            case let .added(_, duplicate): duplicate == nil ? "Sent to the library" : "Sent — and you already had it"
+            case .added: "Sent to the library"
             case .refused: "The Mac refused it"
             }
         }
@@ -169,16 +181,16 @@ final class UploadModel {
 
     var message: String {
         switch phase {
-        case .idle: "Pick an EPUB, MOBI, AZW3 or PDF, and it goes to the Mac's own importer."
+        case .idle: "Pick an EPUB, MOBI, AZW3 or PDF to add it to your library."
         case let .copying(name): name
         case let .sending(name, bytes): "\(name) — \(Self.size(bytes))"
         case let .settled(outcome):
             switch outcome {
             case let .added(book, duplicate):
                 if let duplicate {
-                    "“\(book.title)” is in the library now. The Mac matched it against your existing “\(duplicate.existingTitle)” (\(duplicate.matchType.rawValue)), and added it as its own book."
+                    "“\(book.title)” is in your library. You already had “\(duplicate.existingTitle)”, so it's there twice now."
                 } else {
-                    "“\(book.title)” is in the library now, as the row stood the moment it was imported — the Mac's metadata pass is still running, so its series and cover may fill in after this."
+                    "“\(book.title)” is in your library."
                 }
             case let .refused(refusal): refusal.message
             }
@@ -205,6 +217,7 @@ final class UploadModel {
     /// run: the file it is handed is a URL either way, and every rule above is
     /// applied to it here rather than in a view.
     func send(file: URL, to client: MusaeumClient) async {
+        clearTask?.cancel()
         clearHeld()
         let name = file.lastPathComponent
         guard let format = UploadFile.format(for: file) else {
@@ -227,6 +240,7 @@ final class UploadModel {
     /// held there is nothing to send, and the row goes back to idle rather than
     /// pretending otherwise.
     func retry(to client: MusaeumClient) async {
+        clearTask?.cancel()
         guard let held else {
             phase = .idle
             return
@@ -254,6 +268,7 @@ final class UploadModel {
     /// Back to idle, so the row can be dismissed and a second book sent. Anything
     /// held for a retry goes with it: the reader has moved on.
     func reset() {
+        clearTask?.cancel()
         clearHeld()
         phase = .idle
     }
@@ -320,8 +335,20 @@ final class UploadModel {
     }
 
     private func settle(_ outcome: Outcome, line: String) {
+        clearTask?.cancel()
         phase = .settled(outcome)
         Probe.log(line)
+        guard case .added = outcome else { return }
+        // A success says what it needs to in a few seconds, then gets out of the
+        // way. Every door that moves the row on (`send`, `retry`, `reset`, `settle`)
+        // cancels this first, so it can only ever clear the success it was made for.
+        let linger = successLinger
+        clearTask = Task { [weak self, pause] in
+            try? await pause(linger)
+            guard !Task.isCancelled, let self else { return }
+            self.phase = .idle
+            Probe.log("upload row cleared after a success")
+        }
     }
 
     private static func size(_ bytes: Int) -> String {

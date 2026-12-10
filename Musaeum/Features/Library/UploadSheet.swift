@@ -80,7 +80,7 @@ struct UploadSheet: View {
         if model.isSending {
             HStack(spacing: 8) {
                 ProgressView().tint(Palette.gold)
-                Text("The Mac is taking the bytes. A large book can take a while over a tailnet.")
+                Text("A large book can take a while.")
                     .font(.footnote)
                     .foregroundStyle(Palette.muted)
             }
