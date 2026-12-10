@@ -281,7 +281,7 @@ final class UploadTests: XCTestCase {
 
         XCTAssertTrue(model.claimsBookIsInLibrary)
         XCTAssertFalse(model.offersRetry)
-        XCTAssertEqual(model.title, "Sent — and you already had it", "the payload's duplicate is what the Mac answered")
+        XCTAssertEqual(model.title, "Sent to the library")
         XCTAssertTrue(model.message.contains("Leviathan Wakes"))
         XCTAssertEqual(outbox().count, 0, "the copy goes when its send settles")
     }
@@ -301,7 +301,53 @@ final class UploadTests: XCTestCase {
 
         XCTAssertTrue(model.claimsBookIsInLibrary)
         XCTAssertEqual(model.title, "Sent to the library")
-        XCTAssertFalse(model.message.contains("already"), "no collision, no collision sentence")
+        XCTAssertEqual(model.message, "“Leviathan Wakes” is in your library.", "a success says only that")
+    }
+
+    /// The duplicate the Mac answered with, in plain words: the book it collided
+    /// with by name, and never the wire's match type.
+    func testADuplicateNamesTheBookItCollidedWithInPlainWords() async throws {
+        let file = try pickedFile(named: "Leviathan Wakes.epub")
+        let model = UploadModel()
+
+        await model.send(file: file, to: stub(try created()))
+
+        XCTAssertEqual(
+            model.message,
+            "“Leviathan Wakes” is in your library. You already had “Leviathan Wakes”, so it's there twice now."
+        )
+    }
+
+    /// A success clears itself after its linger, so the library is not left with a card to dismiss.
+    func testASuccessClearsItselfAfterAFewSeconds() async throws {
+        let file = try pickedFile(named: "Leviathan Wakes.epub")
+        let lingers = Lingers()
+        let model = UploadModel(successLinger: .seconds(4)) { lingers.add($0) }
+
+        await model.send(file: file, to: stub(try created()))
+        let deadline = Date().addingTimeInterval(5)
+        while model.phase != .idle, Date() < deadline { try await Task.sleep(for: .milliseconds(20)) }
+
+        XCTAssertEqual(model.phase, .idle)
+        XCTAssertEqual(lingers.all, [.seconds(4)])
+    }
+
+    /// A refusal has something to say, so it stays until the reader acts on it.
+    func testARefusalStaysUntilDismissed() async throws {
+        let file = try pickedFile(named: "huge.epub")
+        let model = UploadModel(successLinger: .seconds(4)) { _ in }
+
+        await model.send(file: file, to: stub(tooLarge()))
+        try await Task.sleep(for: .milliseconds(200))
+
+        guard case .settled(.refused) = model.phase else { return XCTFail("expected the refusal to stay, got \(model.phase)") }
+    }
+
+    private final class Lingers: @unchecked Sendable {
+        private let lock = NSLock()
+        private var items: [Duration] = []
+        func add(_ item: Duration) { lock.lock(); items.append(item); lock.unlock() }
+        var all: [Duration] { lock.lock(); defer { lock.unlock() }; return items }
     }
 
     /// A Mac that is busy is worth waiting out, and the **copy is kept** so that
