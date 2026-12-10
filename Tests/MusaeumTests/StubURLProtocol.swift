@@ -12,6 +12,10 @@ final class StubURLProtocol: URLProtocol {
         var delay: TimeInterval = 0
         /// A body delivered in pieces, one `didLoad` each — the shape of a streamed response.
         var chunks: [Data] = []
+        /// The connection lost after the body so far: the shape of a transfer that drops.
+        var dropsAfterBody = false
+        /// The connection never made: no response at all.
+        var failsToConnect = false
     }
 
     private static let lock = NSLock()
@@ -85,6 +89,10 @@ final class StubURLProtocol: URLProtocol {
             Self.inFlight -= 1
             Self.lock.unlock()
 
+            if response.failsToConnect {
+                client?.urlProtocol(self, didFailWithError: URLError(.cannotConnectToHost))
+                return
+            }
             let http = HTTPURLResponse(
                 url: request.url!,
                 statusCode: response.status,
@@ -96,6 +104,16 @@ final class StubURLProtocol: URLProtocol {
                 for chunk in response.chunks { client?.urlProtocol(self, didLoad: chunk) }
             } else if !response.body.isEmpty {
                 client?.urlProtocol(self, didLoad: response.body)
+            }
+            if response.dropsAfterBody {
+                // A moment after the bytes, as a real drop comes. A response that must
+                // reach the delegate before the drop needs a `Content-Type`: without one
+                // the session holds it back to sniff 512 bytes, and a drop before then
+                // delivers nothing
+                DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) { [self] in
+                    client?.urlProtocol(self, didFailWithError: URLError(.networkConnectionLost))
+                }
+                return
             }
             client?.urlProtocolDidFinishLoading(self)
         }

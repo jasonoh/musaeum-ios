@@ -79,7 +79,7 @@ struct RootView: View {
             let payload = try await client.bookData(id: id)
             let book = try JSONDecoder().decode(ContractBook.self, from: payload)
             if let format = book.preferredFormat {
-                let (file, _) = try await client.download(id: id, format: format)
+                let (file, _) = try await client.download(id: id, format: format, partials: downloads.partials)
                 let cover = try? await client.cover(id: id, size: "thumb", version: book.cover.version)
                 try downloads.adopt(
                     temporaryFile: file,
