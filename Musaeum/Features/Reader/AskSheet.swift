@@ -138,16 +138,26 @@ struct AskSheet: View {
                     .padding(10)
                     .background(Palette.raised, in: RoundedRectangle(cornerRadius: 10))
                     .foregroundStyle(Palette.parchment)
-                Button {
-                    let question = draft
-                    draft = ""
-                    session.ask(question)
-                } label: {
-                    Image(systemName: "arrow.up.circle.fill").font(.title)
+                switch AskComposerButton.make(draft: draft, answering: session.isAnswering) {
+                case .stop:
+                    // What arrived stays as the answer; the draft, if any, stays in the field.
+                    Button { session.cancel() } label: {
+                        Image(systemName: "stop.circle.fill").font(.title)
+                    }
+                    .foregroundStyle(Palette.gold)
+                    .accessibilityLabel("Stop")
+                case let .send(enabled):
+                    Button {
+                        let question = draft
+                        draft = ""
+                        session.ask(question)
+                    } label: {
+                        Image(systemName: "arrow.up.circle.fill").font(.title)
+                    }
+                    .foregroundStyle(Palette.gold)
+                    .disabled(!enabled)
+                    .accessibilityLabel("Send")
                 }
-                .foregroundStyle(Palette.gold)
-                .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || session.isAnswering)
-                .accessibilityLabel("Send")
             }
         }
         .padding(16)

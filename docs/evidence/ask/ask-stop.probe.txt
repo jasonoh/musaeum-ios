@@ -1,0 +1,26 @@
+The Ask sheet's Stop button, 2026-12-10 — live probe against an isolated Mac (origin/main 4e477d6, 0.11.2)
+on 127.0.0.1:8791, with scripts/ask-stub.mjs copied to scratch and slowed for answers only
+(one 6-character frame every 1500 ms instead of 60 ms; the probe kept 60 ms), so the frame lands mid-answer.
+
+TAG=ask-stop READER=ask ASK='What is this passage setting up?' BOOK=eac7d19b-74e9-4fca-b93c-82995d814abe WAIT=70
+(the synthetic "The Ledger of Small Hours", docs/evidence/ask/make-test-book.py), STUB_RECALL default (weak)
+
+probe log:
+MUSAEUM_PROBE|probe downloaded id=eac7d19b-74e9-4fca-b93c-82995d814abe format=epub serverPercent=nil
+MUSAEUM_PROBE|reader opened book=eac7d19b-74e9-4fca-b93c-82995d814abe engine=epub requested=nil local=nil server=nil
+MUSAEUM_PROBE|ask offset=0 units=30100 truncated=false
+MUSAEUM_PROBE|ask verdict=weak
+MUSAEUM_PROBE|probe reader=ask chapter=Chapter 1: The Quay toc=5
+MUSAEUM_PROBE|ask offset=0 units=30100 truncated=false
+MUSAEUM_PROBE|ask answered chars=104 failure=none
+
+stub log (UTC): probe request 19:20:29.682, finished 19:20:29.994
+                ask request   19:20:33.562, finished 19:21:02.078, sent 104 of 104
+
+frames (local time, every ~3.5 s):
+ask-stop-streaming.png  14:20:48 — mid-answer ("…the rest of the section ▍"): the button beside the field is Stop (stop.circle.fill)
+ask-stop-settled.png    14:21:09 — after the answer finished: the button is Send (arrow.up.circle.fill) again
+
+Not driven here: a tap on Stop (simctl cannot tap). What a stop does to the transcript is decided by
+AskSessionTests.testStoppingBeforeTheFirstTokenSettlesAtOnceAndLeavesNoEmptyAnswer and
+testCancellingKeepsThePartialAnswerAndStopsStreaming; the tap itself is the owner's frame.
