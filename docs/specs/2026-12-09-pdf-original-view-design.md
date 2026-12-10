@@ -1,6 +1,6 @@
 # A PDF the Mac can't lay out, read as its own pages
 
-**Status:** decided 2026-12-09. The owner took every recommendation: PV2 an explicit button, PV4's **Aa** hidden, PV5's hint shown. **C1 (the engine) is built** (#7). **C2 (the offer and the hint) is built** on `feat/pdf-original-offer`.
+**Status:** decided 2026-12-09. The owner took every recommendation: PV2 an explicit button, PV4's **Aa** hidden, PV5's hint shown. **C1 (the engine) is built** (#7). **C2 (the offer and the hint) is built** (#8). The owner confirmed both on the phone with the scan the same day.
 
 **Depends on:** musaeum-ios #5 (`Transfer.refused`: after a `422 cannot reflow` the detail screen hides its download button and shows the Mac's reason). This design builds its offer on that state.
 
