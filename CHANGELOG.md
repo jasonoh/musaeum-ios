@@ -2,6 +2,10 @@
 
 ## [Unreleased] — 2026-12-09
 
+### Added
+
+- **A PDF on the phone opens as its own pages.** A book stored on the phone as a PDF now opens in a PDF reader, page by page, instead of being handed to the book reader, which could not lay it out. That includes a PDF-only book downloaded before the phone learned to ask the Mac for a readable copy. The footer counts _Page 3 of 212_; _Contents_ appears when the PDF has an outline; _Ask_ and _Aa_ are not offered, because a scanned page has no text to ask about and no type to restyle. The phone remembers the page you left and reopens there, but tells the Mac nothing: on the Mac a PDF's original opens in Preview and carries no position, and only the readable copy's place travels. A way to download the original of a PDF the Mac can't lay out comes next. Seen on the simulator against a scratch Mac with a three-page scan: it opened as _Page 1 of 3_ although the Mac held 0.42 for it, reopened at page 3 from the phone's own position, read with the Mac stopped, and left the Mac's row untouched (`docs/evidence/pdf-original/`). 361 cases, 0 failures; each of the twelve new cases fails on its own break and on no other.
+
 ### Fixed
 
 - **A PDF the Mac can't lay out no longer offers a download that can't work.** When the Mac answered that a PDF-only book has no text it can lay out (a scan, say), the phone showed the Mac's reason in red and left _Download to this phone_ under it, and every tap asked the Mac again for the same answer. Now the button gives way to one quiet line, _This PDF can't be read on the phone_, with the Mac's reason. Any other failure, such as the Mac dropping off mid-pass, still offers the download, because trying again can work. Reopening the book asks once more, since the phone keeps no record of the Mac's verdicts. 349 cases, 0 failures; each of the three cases that decide it fails on its own break and on no other.

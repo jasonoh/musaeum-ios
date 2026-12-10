@@ -36,6 +36,19 @@ final class ReaderFooterLabelTests: XCTestCase {
         )
     }
 
+    /// PV4: a PDF's footer counts pages.
+    func testAPDFsFooterNamesThePageAndTheCount() {
+        XCTAssertEqual(ReaderFooterLabel.page(2, of: 3), "Page 2 of 3")
+        XCTAssertEqual(ReaderFooterLabel.page(9, of: 3), "Page 3 of 3")
+    }
+
+    /// CD5 again: an unknown page or count is no label, not "Page 0".
+    func testAnUnknownPageOrCountIsNoPageLabel() {
+        XCTAssertNil(ReaderFooterLabel.page(nil, of: 3))
+        XCTAssertNil(ReaderFooterLabel.page(2, of: nil))
+        XCTAssertNil(ReaderFooterLabel.page(1, of: 0))
+    }
+
     func testNeitherIsNoChapter() {
         XCTAssertNil(ReaderFooterLabel.chapter(locatorTitle: nil, href: "notes.htm", toc: toc))
     }

@@ -1,6 +1,6 @@
 # A PDF the Mac can't lay out, read as its own pages
 
-**Status:** draft, 2026-12-09. Awaits the owner's review. Nothing is built. Six decisions (PV1–PV6) each carry a recommendation; three of them (PV2, PV4's typography, PV5's hint) are marked as the owner's call. A plan is written after the owner settles them.
+**Status:** decided 2026-12-09. The owner took every recommendation: PV2 an explicit button, PV4's **Aa** hidden, PV5's hint shown. **C1 (the engine) is built** on `feat/pdf-original-engine`; C2 (the offer and the hint) is next.
 
 **Depends on:** musaeum-ios #5 (`Transfer.refused`: after a `422 cannot reflow` the detail screen hides its download button and shows the Mac's reason). This design builds its offer on that state.
 
@@ -46,7 +46,7 @@ Out, deliberately:
 
 **Recommendation: A.** The capability is already in the build, and the reader keeps one shape.
 
-### PV2 — how the original is offered: an explicit second button _(owner's call)_
+### PV2 — how the original is offered: an explicit second button _(decided 2026-12-09: explicit)_
 
 Once the detail screen holds `.refused`, the muted line gains a button under it: **Download the original PDF**, with the size when it is exact (`fileSizeBytes` on a book whose `formats` is exactly `["pdf"]`), for example _Download the original PDF (212 MB)_. The download is an ordinary `DownloadPlan.format("pdf")`. Once it lands, the screen is the ordinary downloaded book: _Read_, _Share_, _Remove the download_.
 
@@ -67,7 +67,7 @@ The original PDF reports **no** `reading.percent`. The reader keeps a local `Loc
 - **Footer:** `Page n of N` instead of `Chapter · %`. A scan has no chapters, and a page is what its reader counts by.
 - **Contents:** shown when the publication's `tableOfContents` is non-empty (a PDF outline), hidden otherwise.
 - **Ask:** hidden. It extracts section text from the EPUB (`ReaderModel+Ask`, `SectionText`), and a scan has no text.
-- **Aa** _(owner's call)_: **recommended hidden** in v1. The desktop's typography controls (typeface, size, line height, spacing, Ink or Paper) mean nothing to a fixed page. Readium's `PDFPreferences` (scroll, fit, spread) are a different sheet, deferred until a scan reads badly at the default. The alternative is that sheet now: one more file and three more decisions.
+- **Aa** _(decided 2026-12-09: hidden)_: **hidden** in v1. The desktop's typography controls (typeface, size, line height, spacing, Ink or Paper) mean nothing to a fixed page. Readium's `PDFPreferences` (scroll, fit, spread) are a different sheet, deferred until a scan reads badly at the default. The alternative is that sheet now: one more file and three more decisions.
 
 ### PV5 — choosing the engine: by the stored file, as a pure rule
 
@@ -75,7 +75,7 @@ A new pure rule `Core/Reader/ReaderEngine.swift` decides `.epub` or `.pdf` from 
 
 This also fixes the pre-slice-8 defect: a stored `{id}.pdf` stops going to the EPUB navigator.
 
-- **The hint** _(owner's call)_. A book downloaded as `{id}.pdf` before slice 8 may be one the Mac _can_ lay out (`reflow.available` and never refused). Read as its original it gets no travelling position (PV3), though the reflow would. **Recommended:** one muted line on its detail screen, _A readable copy is available: remove the download and download it again_. No automatic swap, because the phone's copy is the user's. The alternative is no hint; the defect fix alone makes the book open.
+- **The hint** _(decided 2026-12-09: shown, in C2)_. A book downloaded as `{id}.pdf` before slice 8 may be one the Mac _can_ lay out (`reflow.available` and never refused). Read as its original it gets no travelling position (PV3), though the reflow would. **Recommended:** one muted line on its detail screen, _A readable copy is available: remove the download and download it again_. No automatic swap, because the phone's copy is the user's. The alternative is no hint; the defect fix alone makes the book open.
 
 ### PV6 — what stays as it is
 
@@ -125,8 +125,16 @@ That is the repo's escalation line, so the plan should be **two slices**:
 - **C1 — the engine.** PV1, PV3, PV4 and PV5's routing, without the hint. This alone makes the pre-slice-8 PDFs open and is reachable by the probe.
 - **C2 — the offer.** PV2, PV5's hint, and AC3, AC4 and AC9.
 
-## For the owner
+## Decided (2026-12-09)
 
-1. **PV2:** an explicit _Download the original PDF (size)_ button (recommended), or automatic as on the Mac?
-2. **PV4, Aa:** hidden for a PDF in v1 (recommended), or a PDF layout sheet now?
-3. **PV5, the hint:** a one-line hint on a pre-slice-8 PDF of a reflowable book (recommended), or none?
+1. **PV2:** an explicit _Download the original PDF (size)_ button.
+2. **PV4, Aa:** hidden for a PDF in v1.
+3. **PV5, the hint:** shown on a pre-slice-8 PDF of a reflowable book.
+
+## C1 as built
+
+- `Core/Reader/ReaderEngine.swift` is the pure rule: the engine, what it may do (`reportsPosition`, `offersAsk`, `offersTypography`), the Mac's fraction dropped for a PDF, and the page a PDF reopens at (`pdfPageIndex`: page P of N is Readium's (P-1)/N, so rounding finds P again).
+- `ReaderModel` holds either navigator and opens a PDF at its own position only. `ReaderModel.open(fileURL:)` is the opener, shared by the reader and the tests.
+- `ReaderScreen` reports nothing for a PDF on either door, and its footer is `ReaderFooterLabel.page`.
+- `ReaderEngineTests` (10 cases) decides AC1, AC5's rule, AC6's page arithmetic, AC7's rule and AC8 against a real three-page PDF with an outline, opened the way the reader opens it. `ReaderFooterLabelTests` gains 2 cases for the page label.
+- **Live probe, 2026-12-09** (`docs/evidence/pdf-original/`): AC2, AC5, AC6, AC7, AC8's empty case and AC10 seen on the simulator against an isolated Mac, with the scan fixture. A finger's page turn and the close are still the owner's frame.
