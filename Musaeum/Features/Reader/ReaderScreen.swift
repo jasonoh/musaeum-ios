@@ -63,14 +63,14 @@ struct ReaderScreen: View {
             if model.phase == .ready {
                 ReaderChrome(
                     title: request.book.title,
-                    chapter: model.chapterTitle,
-                    percent: ReaderFooterLabel.percent(model.landingFraction),
+                    chapter: model.footerChapter,
+                    percent: model.footerProgress,
                     shown: model.chromeShown,
                     hasContents: !model.toc.isEmpty,
                     onClose: { dismiss() },
                     onContents: { showingContents = true },
-                    onTypography: { showingTypography = true },
-                    onAsk: { openAsk() }
+                    onTypography: model.engine.offersTypography ? { showingTypography = true } : nil,
+                    onAsk: model.engine.offersAsk ? { openAsk() } : nil
                 )
             }
         }
@@ -124,6 +124,11 @@ struct ReaderScreen: View {
     /// A report of nothing is not a report: a reader whose engine never laid out
     /// says so in the log rather than reporting `0` (CD5's `nil`-is-not-`0`).
     private func reportProgress(door: String) async {
+        // The original PDF reports nothing; its page is kept on the phone alone (PV3, Mac D5).
+        guard model.engine.reportsPosition else {
+            Probe.log("reader exit door=\(door) engine=pdf — kept on the phone, nothing reported")
+            return
+        }
         guard let fraction = await model.settledFraction() else {
             Probe.log("report: nothing to report (door=\(door)) — the engine never said where it was")
             return
@@ -137,6 +142,10 @@ struct ReaderScreen: View {
     /// the app's own door**, and then reads the row back with an independent `GET`
     /// — so the frame is the Mac's own number rather than the phone's opinion of it.
     private func runWriteProbe() async {
+        guard model.engine.reportsPosition else {
+            Probe.log("probe write: a PDF reports no position")
+            return
+        }
         guard let client = makeClient() else {
             Probe.log("probe write: no server configured")
             return

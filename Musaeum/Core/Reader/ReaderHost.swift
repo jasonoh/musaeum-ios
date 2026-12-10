@@ -7,19 +7,22 @@ import UIKit
 
 /// Readium's navigator, hosted in SwiftUI. It is handed a `Locator` to open at —
 /// built from a *fraction*, which is the only coordinate the wire carries — and
-/// it reports where it is as one.
+/// it reports where it is as one. Either engine (`ReaderEngine`): EPUB, or a PDF's own pages.
 struct ReaderHost: UIViewControllerRepresentable {
-    let navigator: EPUBNavigatorViewController
+    let navigator: UIViewController
 
-    func makeUIViewController(context: Context) -> EPUBNavigatorViewController { navigator }
+    func makeUIViewController(context: Context) -> UIViewController { navigator }
 
-    func updateUIViewController(_ controller: EPUBNavigatorViewController, context: Context) {}
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
 }
+
+/// What the reader asks of whichever navigator it holds: both of Readium's are these.
+typealias ReaderNavigator = UIViewController & VisualNavigator & SelectableNavigator
 
 /// Where the reader is, kept locally as the engine's own precise coordinate.
 /// Nothing here crosses the wire: the fraction is what travels (invariant 3).
 @MainActor
-final class PositionRecorder: NSObject, EPUBNavigatorDelegate {
+final class PositionRecorder: NSObject, EPUBNavigatorDelegate, PDFNavigatorDelegate {
     var onLocation: ((Locator) -> Void)?
     var onTap: ((CGPoint) -> Void)?
 
@@ -65,7 +68,12 @@ final class ReaderModel {
 
     let book: ContractBook
     private(set) var phase: Phase = .loading
-    private(set) var navigator: EPUBNavigatorViewController?
+    private(set) var navigator: (any ReaderNavigator)?
+    /// Which navigator the book opened in (PV5); EPUB until it has opened.
+    private(set) var engine: ReaderEngine = .epub
+    /// A PDF's page count and current page (1-based), for its footer (PV4).
+    private(set) var pageCount: Int?
+    private(set) var pageNumber: Int?
     /// The opened publication, kept so the Ask sheet can read the current section's text.
     private(set) var publication: Publication?
 
@@ -107,44 +115,58 @@ final class ReaderModel {
     func load(fileURL: URL, serverPercent: Double?, positions: LocalPositions) async {
         self.positions = positions
         do {
-            let httpClient = DefaultHTTPClient()
-            let assetRetriever = AssetRetriever(httpClient: httpClient)
-            let opener = PublicationOpener(
-                parser: DefaultPublicationParser(
-                    httpClient: httpClient,
-                    assetRetriever: assetRetriever,
-                    pdfFactory: DefaultPDFDocumentFactory()
-                ),
-                contentProtections: []
-            )
-
-            guard let fileURL = FileURL(url: fileURL) else {
-                throw ClientError.unreachable("the downloaded file is not a URL Readium can read")
-            }
-            let asset = try await assetRetriever.retrieve(url: fileURL).get()
-            let publication = try await opener.open(asset: asset, allowUserInteraction: false).get()
+            let publication = try await Self.open(fileURL: fileURL)
             if case let .success(links) = await publication.tableOfContents() {
                 toc = ReaderTocEntry.flatten(links)
             }
 
+            let engine = ReaderEngine.choose(
+                conformsToPDF: publication.conforms(to: .pdf),
+                conformsToEPUB: publication.conforms(to: .epub),
+                fileExtension: fileURL.pathExtension
+            )
             let localFraction = positions.fraction(for: book.id)
-            let server = serverPercent ?? book.reading.percent
+            // A PDF opens from the phone's own position only: the Mac's number is the reflow's (PV3).
+            let server = engine.serverFraction(serverPercent ?? book.reading.percent)
             let fraction = InitialFraction.initial(local: localFraction, server: server)
             requestedFraction = fraction
 
             var initial: Locator?
-            if let fraction {
-                initial = await publication.locate(progression: fraction)
+            var pages: Int?
+            switch engine {
+            case .epub:
+                if let fraction {
+                    initial = await publication.locate(progression: fraction)
+                }
+            case .pdf:
+                // A page, not `locate(progression:)`: the page the phone left is the page it reopens at (AC6).
+                let positions = (try? await publication.positions().get()) ?? []
+                pages = positions.count
+                if let index = ReaderEngine.pdfPageIndex(fraction: fraction, pageCount: positions.count) {
+                    initial = positions[index]
+                }
             }
             // Kept only after the last `await` on it: once it is main-actor state, Swift 6 refuses to
             // send it to Readium's nonisolated async calls.
             self.publication = publication
+            self.engine = engine
+            pageCount = pages
 
-            let navigator = try EPUBNavigatorViewController(
-                publication: publication,
-                initialLocation: initial,
-                config: EPUBNavigatorViewController.Configuration(preferences: readingPreferences)
-            )
+            let navigator: any ReaderNavigator
+            switch engine {
+            case .epub:
+                navigator = try EPUBNavigatorViewController(
+                    publication: publication,
+                    initialLocation: initial,
+                    config: EPUBNavigatorViewController.Configuration(preferences: readingPreferences)
+                )
+            case .pdf:
+                navigator = try PDFNavigatorViewController(
+                    publication: publication,
+                    initialLocation: initial,
+                    config: PDFNavigatorViewController.Configuration()
+                )
+            }
             let recorder = PositionRecorder()
             recorder.onLocation = { [weak self] locator in
                 self?.record(locator)
@@ -152,7 +174,8 @@ final class ReaderModel {
             recorder.onTap = { [weak self] point in
                 self?.handleTap(at: point)
             }
-            navigator.delegate = recorder
+            (navigator as? EPUBNavigatorViewController)?.delegate = recorder
+            (navigator as? PDFNavigatorViewController)?.delegate = recorder
             self.recorder = recorder
             self.navigator = navigator
             phase = .ready
@@ -160,7 +183,9 @@ final class ReaderModel {
             let asked = Self.text(fraction)
             let local = Self.text(localFraction)
             let fromServer = Self.text(server)
-            Probe.log("reader opened book=\(book.id) requested=\(asked) local=\(local) server=\(fromServer)")
+            Probe.log(
+                "reader opened book=\(book.id) engine=\(engine) requested=\(asked) local=\(local) server=\(fromServer)"
+            )
 
             Task { [weak self] in
                 // The engine needs a moment to lay out before it will say where
@@ -177,6 +202,26 @@ final class ReaderModel {
             phase = .failed(String(describing: error))
             Probe.log("reader failed book=\(book.id) error=\(String(describing: error))")
         }
+    }
+
+    /// Opens a downloaded file as a publication: an EPUB, or a PDF through the
+    /// PDF factory (PV1). Its own function so a test opens a file the way the reader does.
+    nonisolated static func open(fileURL: URL) async throws -> Publication {
+        let httpClient = DefaultHTTPClient()
+        let assetRetriever = AssetRetriever(httpClient: httpClient)
+        let opener = PublicationOpener(
+            parser: DefaultPublicationParser(
+                httpClient: httpClient,
+                assetRetriever: assetRetriever,
+                pdfFactory: DefaultPDFDocumentFactory()
+            ),
+            contentProtections: []
+        )
+        guard let fileURL = FileURL(url: fileURL) else {
+            throw ClientError.unreachable("the downloaded file is not a URL Readium can read")
+        }
+        let asset = try await assetRetriever.retrieve(url: fileURL).get()
+        return try await opener.open(asset: asset, allowUserInteraction: false).get()
     }
 
     /// The fraction to report **right now**: what the engine says it is at, or a
@@ -244,7 +289,7 @@ final class ReaderModel {
         guard newPrefs != prefs else { return }
         prefs = newPrefs
         newPrefs.save(to: defaults)
-        navigator?.submitPreferences(readingPreferences)
+        (navigator as? EPUBNavigatorViewController)?.submitPreferences(readingPreferences)
     }
 
     /// A fraction said out loud for a probe line. Kept as its own function so no
@@ -272,5 +317,22 @@ final class ReaderModel {
         chapterTitle = ReaderFooterLabel.chapter(locatorTitle: locator.title, href: href, toc: toc)
         currentEntryID = ReaderTocEntry.current(href: href, in: toc)?.id
         landingFraction = fraction
+        if engine == .pdf {
+            pageNumber = locator.locations.position
+            Probe.log("reader page=\(pageNumber.map(String.init) ?? "nil") of=\(pageCount.map(String.init) ?? "nil")")
+        }
+    }
+
+    /// The footer's right-hand half: a PDF counts pages, a book counts percent (PV4).
+    var footerProgress: String? {
+        switch engine {
+        case .epub: ReaderFooterLabel.percent(landingFraction)
+        case .pdf: ReaderFooterLabel.page(pageNumber, of: pageCount)
+        }
+    }
+
+    /// The footer's left-hand half: a scan has no chapters, so a PDF names none (PV4).
+    var footerChapter: String? {
+        engine == .epub ? chapterTitle : nil
     }
 }
