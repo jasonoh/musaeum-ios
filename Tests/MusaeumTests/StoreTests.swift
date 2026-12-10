@@ -28,6 +28,29 @@ final class StoreTests: XCTestCase {
 
     // MARK: DownloadStore — the shelf that works with the Mac asleep (AC8)
 
+    /// An index written before `originalAfterRefusal` existed still loads. The index
+    /// is read with `try?`, so a record that failed to decode would empty the shelf.
+    func testAnIndexWrittenBeforeTheOriginalMarkStillLoads() throws {
+        let (book, payload) = try book()
+        let books = root.appendingPathComponent("Books", isDirectory: true)
+        try FileManager.default.createDirectory(at: books, withIntermediateDirectories: true)
+        try Data("%PDF".utf8).write(to: books.appendingPathComponent("\(book.id).pdf"))
+        let old: [[String: Any]] = [[
+            "id": book.id,
+            "payload": payload.base64EncodedString(),
+            "fileName": "\(book.id).pdf",
+            "bytes": 4,
+            "downloadedAt": 786_000_000.0,
+        ]]
+        try JSONSerialization.data(withJSONObject: old).write(to: root.appendingPathComponent("downloads.json"))
+
+        let store = DownloadStore(root: root)
+
+        XCTAssertTrue(store.isDownloaded(book.id))
+        XCTAssertNil(store.downloaded(book.id)?.originalAfterRefusal)
+        XCTAssertEqual(store.fileURL(for: book.id)?.lastPathComponent, "\(book.id).pdf")
+    }
+
     func testADownloadLandsOnDiskAndIsListed() throws {
         let store = DownloadStore(root: root)
         let (book, payload) = try book()

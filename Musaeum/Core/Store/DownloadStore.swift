@@ -15,6 +15,12 @@ struct DownloadedBook: Codable, Equatable, Identifiable, Sendable {
     let coverFileName: String?
     let bytes: Int
     let downloadedAt: Date
+    /// `true` when this is a PDF's original fetched after the Mac refused to lay it
+    /// out (PV2), so the detail does not suggest a reflow the Mac already refused
+    /// (PV5). A `var` with a default so the synthesized decoder reads it when
+    /// present and an index written before it existed still decodes: this index is
+    /// read with `try?`, and a required key would drop every older record.
+    var originalAfterRefusal: Bool? = nil
 
     func book() throws -> ContractBook {
         do {
@@ -93,7 +99,8 @@ final class DownloadStore {
         payload: Data,
         book: ContractBook,
         format: String,
-        cover: Data? = nil
+        cover: Data? = nil,
+        originalAfterRefusal: Bool = false
     ) throws -> DownloadedBook {
         let fileName = "\(book.id).\(format)"
         let destination = booksDirectory.appendingPathComponent(fileName)
@@ -119,7 +126,8 @@ final class DownloadStore {
             fileName: fileName,
             coverFileName: coverName,
             bytes: bytes ?? 0,
-            downloadedAt: Date()
+            downloadedAt: Date(),
+            originalAfterRefusal: originalAfterRefusal ? true : nil
         )
         downloads.removeAll { $0.id == book.id }
         downloads.append(record)

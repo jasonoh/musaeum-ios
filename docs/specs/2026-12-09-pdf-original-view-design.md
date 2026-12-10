@@ -1,6 +1,6 @@
 # A PDF the Mac can't lay out, read as its own pages
 
-**Status:** decided 2026-12-09. The owner took every recommendation: PV2 an explicit button, PV4's **Aa** hidden, PV5's hint shown. **C1 (the engine) is built** on `feat/pdf-original-engine`; C2 (the offer and the hint) is next.
+**Status:** decided 2026-12-09. The owner took every recommendation: PV2 an explicit button, PV4's **Aa** hidden, PV5's hint shown. **C1 (the engine) is built** (#7). **C2 (the offer and the hint) is built** on `feat/pdf-original-offer`.
 
 **Depends on:** musaeum-ios #5 (`Transfer.refused`: after a `422 cannot reflow` the detail screen hides its download button and shows the Mac's reason). This design builds its offer on that state.
 
@@ -130,6 +130,15 @@ That is the repo's escalation line, so the plan should be **two slices**:
 1. **PV2:** an explicit _Download the original PDF (size)_ button.
 2. **PV4, Aa:** hidden for a PDF in v1.
 3. **PV5, the hint:** shown on a pre-slice-8 PDF of a reflowable book.
+
+## C2 as built
+
+- **The hint needed a fact the spec assumed.** PV5 says "`reflow.available` and never refused", but `reflow.available` is only "a PDF and no EPUB", which a scan also is, and the phone keeps no record of the Mac's verdicts (invariant 7). The owner's call (2026-12-09): **the download record carries the mark.** `DownloadedBook.originalAfterRefusal` is set when the original is fetched from a refusal's offer. The download index is local state invariant 7 already lists, and an index written before the mark existed still decodes (`StoreTests`).
+- `Core/Store/OriginalPDFOffer.swift` is the pure rule: the button's label, with the size only when `formats == ["pdf"]`, and whether the hint shows.
+- `BookDetailModel.startOriginalDownload` exists only under `.refused`. It is an ordinary `format=pdf` download that marks the record, and a failure returns to the refusal with its offer and a red line (`originalFailure`).
+- The refusal line now reads _This PDF can't be laid out for the phone_, since the phone can read it as its original.
+- Cases: `OriginalPDFOfferTests` (5) for AC3's label and AC9's hint, `ReflowDetailModelTests` +3 for AC4 and the offer's bounds, and `StoreTests` +1 for the old index.
+- **Live probe, 2026-12-09** (`docs/evidence/pdf-original/`, C2 section): AC3, AC4 and AC9 seen on the simulator against an isolated Mac, through the detail's `ACTION=refuse` and `ACTION=original`. The tap itself is the owner's frame.
 
 ## C1 as built
 
