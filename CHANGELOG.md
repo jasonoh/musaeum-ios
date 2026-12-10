@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — 2026-12-10
+
+### Added
+
+- **You can stop an answer in Ask.** While an answer is coming in, the send button becomes _Stop_. Tapping it ends the answer and keeps what has arrived; an answer stopped before its first word leaves nothing behind. Until now the only way to stop one was to close the sheet. A question you type while an answer is coming in stays in the box, and _Send_ comes back as soon as the answer stops. Seen on the simulator against a scratch Mac with a slowed stand-in model: mid-answer the button was _Stop_, and once the answer finished it was _Send_ again (`docs/evidence/ask/ask-stop-*`). A tap on _Stop_ is yours to try, since the simulator can't be tapped from a script. 377 cases, 0 failures; each of the four new cases fails on its own break and on no other.
+
 ## [Unreleased] — 2026-12-09
 
 ### Added

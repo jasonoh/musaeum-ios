@@ -43,6 +43,7 @@
 		46576BDF9CFF123C195F0EDF /* LibraryRequeryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF22FAC813010887FF72620 /* LibraryRequeryTests.swift */; };
 		4728F6EDB494443147AD11E5 /* ask-disclosure.json in Resources */ = {isa = PBXBuildFile; fileRef = CD8B2A577A0BBCF4158B10CF /* ask-disclosure.json */; };
 		47BFB54BA90D0B5E417BDE89 /* book.json in Resources */ = {isa = PBXBuildFile; fileRef = C7D6F6DBD356A9E3F800BB88 /* book.json */; };
+		4CEDD381EEAC86BF3F7C3C8F /* AskComposerButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8701601C9AB748AF5C99C44 /* AskComposerButton.swift */; };
 		4EC9234E1C8DEA1B6BB2C1FD /* UploadInboxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 943627836D743EDD21485798 /* UploadInboxTests.swift */; };
 		50B864CFD77600CF2BE0DF98 /* import.json in Resources */ = {isa = PBXBuildFile; fileRef = 7AD0F2A9BD5D649A1595A6D4 /* import.json */; };
 		511C98731EACF1E32CE5CC0A /* ReaderFooterLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73D5FA4ADC9ED8D63C302BA3 /* ReaderFooterLabel.swift */; };
@@ -68,6 +69,7 @@
 		8FE4404F97C00E2F6798E5EF /* ReaderPrefsMappingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94B381316F176EA9D569F963 /* ReaderPrefsMappingTests.swift */; };
 		900CB3A9A9DD31CE9E251C27 /* UploadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8411E698FF06349D5FEA6869 /* UploadTests.swift */; };
 		9268BEF9636FFA32EBE9C691 /* ReaderGestures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 206E7990BDCE77A1666B328A /* ReaderGestures.swift */; };
+		9292FDB8F522A5BABE1F43CC /* AskComposerButtonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 059CE2CAC1D4E85992CC9514 /* AskComposerButtonTests.swift */; };
 		937B28457C22E1C9F45D8C4A /* StubURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = E605FCC5A92F3D5F28097A6C /* StubURLProtocol.swift */; };
 		98279CE527523DCFED68DFEF /* ReaderHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9F1D01B1824F1AC625C667 /* ReaderHost.swift */; };
 		9923E11469CFDC75F8B4AF82 /* library.json in Resources */ = {isa = PBXBuildFile; fileRef = EE5094E33088020887D199CF /* library.json */; };
@@ -135,6 +137,7 @@
 /* Begin PBXFileReference section */
 		016D9C9511EC68185420617F /* CoverPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverPipeline.swift; sourceTree = "<group>"; };
 		03978CF0E9C8353B1B1AB3B6 /* ask-error.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ask-error.json"; sourceTree = "<group>"; };
+		059CE2CAC1D4E85992CC9514 /* AskComposerButtonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskComposerButtonTests.swift; sourceTree = "<group>"; };
 		096300ACDD30C93737BCE6D2 /* CoverPipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverPipelineTests.swift; sourceTree = "<group>"; };
 		09C784056B0BD23C40F84B65 /* StoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreTests.swift; sourceTree = "<group>"; };
 		0DBC46E706AFB41572F63BBC /* Wordmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wordmark.swift; sourceTree = "<group>"; };
@@ -222,6 +225,7 @@
 		C16ED0B13C2A9D0F9E401EC2 /* ShelfScope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfScope.swift; sourceTree = "<group>"; };
 		C6D5F7754F50BCB3D0FE68DA /* ShelfChecklist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfChecklist.swift; sourceTree = "<group>"; };
 		C7D6F6DBD356A9E3F800BB88 /* book.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = book.json; sourceTree = "<group>"; };
+		C8701601C9AB748AF5C99C44 /* AskComposerButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskComposerButton.swift; sourceTree = "<group>"; };
 		CD8B2A577A0BBCF4158B10CF /* ask-disclosure.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ask-disclosure.json"; sourceTree = "<group>"; };
 		CDEED5890DC554CD8562EAB4 /* ReaderModel+Ask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReaderModel+Ask.swift"; sourceTree = "<group>"; };
 		D3BC2EBDAF3E4239A9692C34 /* FilterSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterSheet.swift; sourceTree = "<group>"; };
@@ -309,6 +313,7 @@
 			children = (
 				3E0E990678D7E2C85818E0FF /* AskCitationsTests.swift */,
 				723F289745B72C243B80E832 /* AskClientTests.swift */,
+				059CE2CAC1D4E85992CC9514 /* AskComposerButtonTests.swift */,
 				E34EF82939B409982F9D9060 /* AskContractTests.swift */,
 				5E6848896DFBDE9C990DC41B /* AskEndpointLineTests.swift */,
 				66EEA7CDDAC1D1C8A83CA343 /* AskSessionTests.swift */,
@@ -387,6 +392,7 @@
 		6D2D9A8B094E14E76EA6EB2B /* Reader */ = {
 			isa = PBXGroup;
 			children = (
+				C8701601C9AB748AF5C99C44 /* AskComposerButton.swift */,
 				E1DB7B96B2F4EBCA6A451154 /* AskSheet.swift */,
 				7CA64BCA1807755A8142C08B /* ContentsSheet.swift */,
 				4CCE4A68F4F6A5E43FEB018E /* ReaderChrome.swift */,
@@ -677,6 +683,7 @@
 			files = (
 				04BE8EA0EB916614038D258D /* AskBackend.swift in Sources */,
 				BD66BAFEFCBDDAB307844B35 /* AskCitations.swift in Sources */,
+				4CEDD381EEAC86BF3F7C3C8F /* AskComposerButton.swift in Sources */,
 				D5F266829DBFF9999DEE45A1 /* AskContract.swift in Sources */,
 				A7535E43E196F23525C73F83 /* AskEndpointLine.swift in Sources */,
 				F3F1F41966EB8BCB64E9D723 /* AskSession.swift in Sources */,
@@ -738,6 +745,7 @@
 			files = (
 				269C3160E48D6C20AD1F7AD9 /* AskCitationsTests.swift in Sources */,
 				9D64120F89CB8B6E47A31DF2 /* AskClientTests.swift in Sources */,
+				9292FDB8F522A5BABE1F43CC /* AskComposerButtonTests.swift in Sources */,
 				058525E91FECCCAE9AECB2A3 /* AskContractTests.swift in Sources */,
 				2FB1C9D85D01A1D6B7165489 /* AskEndpointLineTests.swift in Sources */,
 				45C4AC3958E0F96A598544FE /* AskSessionTests.swift in Sources */,

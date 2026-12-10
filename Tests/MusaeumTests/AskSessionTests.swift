@@ -425,6 +425,25 @@ final class AskSessionTests: XCTestCase {
         await waitUntil("the stream to be let go") { backend.terminated(.ask) == 1 }
     }
 
+    /// The sheet's Stop button swaps back to Send on `isAnswering`, so a stop must settle the
+    /// transcript at once, not when the cancelled task gets round to noticing. Stopped before the
+    /// first token, the answer leaves no empty bubble behind.
+    func testStoppingBeforeTheFirstTokenSettlesAtOnceAndLeavesNoEmptyAnswer() async {
+        let (session, backend, _) = make()
+        backend.script = { request in request.mode == .ask ? [] : [.done(.stop)] }
+        backend.hangs = true
+        await session.open()
+
+        session.ask("a slow question")
+        await waitUntil("the answer to start") { session.isAnswering }
+
+        session.cancel()
+        XCTAssertFalse(session.isAnswering, "Stop settles the answer without waiting for the stream")
+        XCTAssertEqual(session.turns.map(\.role), [.reader], "an answer stopped before its first token leaves no bubble")
+        XCTAssertNil(session.failure, "a stop the reader asked for is not a failure")
+        await waitUntil("the stream to be let go") { backend.terminated(.ask) == 1 }
+    }
+
     func testALatePreviewDoesNotOverwriteANewerOne() async {
         let (session, backend, _) = make()
         backend.script = { request in
