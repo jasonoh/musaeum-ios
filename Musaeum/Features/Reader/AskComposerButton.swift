@@ -10,6 +10,7 @@ enum AskComposerButton: Equatable {
 
     static func make(draft: String, answering: Bool) -> AskComposerButton {
         if answering { return .stop }
-        return .send(enabled: !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        let blank = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return .send(enabled: !blank && AskLimits.questionNotice(draft) == nil)
     }
 }

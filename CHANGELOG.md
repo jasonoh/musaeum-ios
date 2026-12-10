@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- **Ask says when a question is too long.** A question over the Mac's limit of 10,000 characters used to come back as a generic "bad request". Now, as you type, a line under the box says so, for example _Questions can be up to 10,000 characters; this one is 12,345._, and _Send_ stays off until it's short enough. Highlighted text and chapter names that are longer than the Mac accepts are shortened before they're sent instead of being refused, which loses nothing, since the Mac shortens a highlight much further on its own and says so. Seen on the simulator against a scratch Mac: a 10,501-character question showed that sentence and never reached the model (`docs/evidence/ask/ask-long-question.*`). 388 cases, 0 failures; each of the eight new cases fails on its own break and on no other.
+
 - **A PDF reopened at a later page no longer forgets it for a moment.** When you reopened a PDF at, say, page 3, the reader briefly reported page 1 before showing page 3, and the phone saved that page 1. Closing the book in that instant reopened it on page 1 next time. The phone now ignores that one report. Seen on the simulator against a scratch Mac with the three-page scan: reopened at page 3, the page 1 report was skipped, and the saved page stayed 3 (`docs/evidence/pdf-original/`). 380 cases, 0 failures; each of the three new cases fails on its own break and on no other.
 
 ## [Unreleased] — 2026-12-09

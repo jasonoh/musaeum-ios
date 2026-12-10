@@ -1,0 +1,22 @@
+An over-long question, 2026-12-10 — live probe against an isolated Mac (origin/main, 0.11.2) on 127.0.0.1:8791,
+with scripts/ask-stub.mjs as the model (STUB_RECALL default, weak).
+
+TAG=ask-long READER=ask ASK="Why xxxx…?" (10,501 UTF-16 units) BOOK=eac7d19b-74e9-4fca-b93c-82995d814abe WAIT=30
+(the synthetic "The Ledger of Small Hours", docs/evidence/ask/make-test-book.py)
+
+probe log:
+MUSAEUM_PROBE|probe downloaded id=eac7d19b-74e9-4fca-b93c-82995d814abe format=epub serverPercent=nil
+MUSAEUM_PROBE|reader opened book=eac7d19b-74e9-4fca-b93c-82995d814abe engine=epub requested=0.0 local=0.0 server=nil
+MUSAEUM_PROBE|reader landed=0.0 atHref=OEBPS/ch1.xhtml
+MUSAEUM_PROBE|ask offset=0 units=30100 truncated=false      <- the recall probe's request
+MUSAEUM_PROBE|ask verdict=weak
+
+No second `ask offset=` line: at the passage rung (weak) every ask request the phone builds logs one, so the
+question was refused before a request was made. The stub's log holds one request, `isProbe: true`, and no answer.
+
+ask-long-question.png — the sheet: "Questions can be up to 10,000 characters; this one is 10,501." in the failure
+colour, under the weak notice; Send enabled again for the next question.
+
+Not driven here: the line under the field while such a question is being typed (it needs typing), and a highlight
+or contents label over its cap (the probe has no way to raise a highlight; neither the test books' labels nor any
+real one come near 500). AskComposerButtonTests and AskSessionTests decide those.
