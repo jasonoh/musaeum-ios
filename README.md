@@ -67,7 +67,7 @@ There is no App Store build, no TestFlight, and no release to download. This is 
 
 ## 🧭 Where it stands
 
-The loop works end to end: connect, browse, download, read, report the position back, and send a book to the Mac. Shelves, reading queues, PDF-only books (as the Mac's reflow) and Ask are built on top of it.
+The loop works end to end: connect, browse, download, read, report the position back, and send a book to the Mac. Shelves, reading queues, PDF-only books (as the Mac's reflow, or as the original PDF when the Mac can't lay one out) and Ask are built on top of it.
 
 - ⚠️ **A PDF the Mac can't lay out reads as its original, without a travelling position.** A PDF the Mac can't lay out confidently (no text layer, as in a scan, or a layout it doesn't trust; about a tenth of the library's PDFs) says why on its detail screen and offers _Download the original PDF_, with its size when that is exact. A PDF on the phone opens in Readium's PDF navigator, page by page, with its page kept on the phone and never sent to the Mac. That includes a PDF-only book downloaded before the reflow existed; remove it and download it again to get the reflowed EPUB, whose position does travel.
 - ⚠️ **Downloads don't resume.** A dropped download starts again. An interrupted upload starts again too, but the Mac names a book it already has instead of making a second copy.
