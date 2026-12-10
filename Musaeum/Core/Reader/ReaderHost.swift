@@ -98,6 +98,8 @@ final class ReaderModel {
     /// report arriving after that wait would read as a page turn and put away a
     /// chrome raised in the meantime (measured on the 6a probe).
     private var hasRecordedLocation = false
+    /// The 1-based page a PDF was opened at, until its first report arrives (`PDFOpeningReport`).
+    private var awaitedPDFPage: Int?
 
     private var recorder: PositionRecorder?
     private var positions: LocalPositions?
@@ -144,6 +146,7 @@ final class ReaderModel {
                 pages = positions.count
                 if let index = ReaderEngine.pdfPageIndex(fraction: fraction, pageCount: positions.count) {
                     initial = positions[index]
+                    awaitedPDFPage = index + 1
                 }
             }
             // Kept only after the last `await` on it: once it is main-actor state, Swift 6 refuses to
@@ -303,6 +306,14 @@ final class ReaderModel {
 
     private func record(_ locator: Locator) {
         guard let positions else { return }
+        if engine == .pdf {
+            let stray = PDFOpeningReport.isStray(position: locator.locations.position, awaitedPage: awaitedPDFPage)
+            awaitedPDFPage = nil
+            if stray {
+                Probe.log("reader skipped the opening page=1 report")
+                return
+            }
+        }
         let fraction = locator.locations.totalProgression
             ?? locator.locations.progression
             ?? 0

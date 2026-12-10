@@ -6,6 +6,10 @@
 
 - **You can stop an answer in Ask.** While an answer is coming in, the send button becomes _Stop_. Tapping it ends the answer and keeps what has arrived; an answer stopped before its first word leaves nothing behind. Until now the only way to stop one was to close the sheet. A question you type while an answer is coming in stays in the box, and _Send_ comes back as soon as the answer stops. Seen on the simulator against a scratch Mac with a slowed stand-in model: mid-answer the button was _Stop_, and once the answer finished it was _Send_ again (`docs/evidence/ask/ask-stop-*`). A tap on _Stop_ is yours to try, since the simulator can't be tapped from a script. 377 cases, 0 failures; each of the four new cases fails on its own break and on no other.
 
+### Fixed
+
+- **A PDF reopened at a later page no longer forgets it for a moment.** When you reopened a PDF at, say, page 3, the reader briefly reported page 1 before showing page 3, and the phone saved that page 1. Closing the book in that instant reopened it on page 1 next time. The phone now ignores that one report. Seen on the simulator against a scratch Mac with the three-page scan: reopened at page 3, the page 1 report was skipped, and the saved page stayed 3 (`docs/evidence/pdf-original/`). 380 cases, 0 failures; each of the three new cases fails on its own break and on no other.
+
 ## [Unreleased] — 2026-12-09
 
 ### Added
