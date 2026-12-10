@@ -159,6 +159,10 @@ struct AskSheet: View {
                     .accessibilityLabel("Send")
                 }
             }
+            if let notice = AskLimits.questionNotice(draft) {
+                Text(notice).font(.caption).foregroundStyle(Palette.danger)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(16)
         .background(Palette.surface)

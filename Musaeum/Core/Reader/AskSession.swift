@@ -215,6 +215,11 @@ final class AskSession {
     func send(_ question: String) async {
         let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, case .ready = availability, let backend, !Task.isCancelled else { return }
+        // The sheet keeps Send disabled for this; refused here too, so nothing the Mac would 400 leaves.
+        if let notice = AskLimits.questionNotice(text) {
+            failure = notice
+            return
+        }
         let read = await context?.askContext()
         // Replaced or dismissed while the reader's context was being read: nothing was shown,
         // nothing is sent, and no sentence is written for an answer nobody is waiting on.
@@ -289,12 +294,12 @@ final class AskSession {
             mode: mode,
             rung: effective,
             section: AskSection(
-                label: reader.label,
+                label: reader.label.map { AskLimits.prefix($0, units: AskLimits.label) },
                 text: carriesText ? reader.section.text : nil,
                 offset: carriesText ? reader.section.offset : nil,
                 truncated: carriesText && reader.section.truncated),
             fraction: reader.fraction,
-            selection: mode == .probe ? nil : reader.selection,
+            selection: mode == .probe ? nil : reader.selection.map { AskLimits.prefix($0, units: AskLimits.selection) },
             question: question)
     }
 

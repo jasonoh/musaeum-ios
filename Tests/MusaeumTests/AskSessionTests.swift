@@ -405,6 +405,38 @@ final class AskSessionTests: XCTestCase {
         XCTAssertTrue(session.turns.isEmpty)
     }
 
+    // MARK: the Mac's caps
+
+    func testAQuestionOverTheCapSendsNothingAndSaysWhy() async {
+        let (session, backend, _) = make()
+        await session.open()
+        await session.send(String(repeating: "x", count: 10_500))
+
+        XCTAssertTrue(backend.requests(.ask).isEmpty, "the Mac would refuse it with a 400")
+        XCTAssertTrue(session.turns.isEmpty)
+        XCTAssertEqual(session.failure, "Questions can be up to 10,000 characters; this one is 10,500.")
+    }
+
+    func testAHighlightOverTheCapIsCutToIt() async {
+        let context = FakeContext()
+        context.context?.selection = String(repeating: "h", count: 60_000)
+        let (session, backend, _) = make(context: context)
+        await session.open()
+        await session.send("q")
+
+        XCTAssertEqual(backend.requests(.ask).last?.selection?.utf16.count, 50_000)
+    }
+
+    func testAContentsLabelOverTheCapIsCutToIt() async {
+        let context = FakeContext()
+        context.context?.label = String(repeating: "L", count: 700)
+        let (session, backend, _) = make(context: context)
+        await session.open()
+        await session.send("q")
+
+        XCTAssertEqual(backend.requests(.ask).last?.section.label?.utf16.count, 500)
+    }
+
     // MARK: cancellation
 
     func testCancellingKeepsThePartialAnswerAndStopsStreaming() async {

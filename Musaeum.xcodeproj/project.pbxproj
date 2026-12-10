@@ -93,6 +93,7 @@
 		BFC3EA373FF39ED0E25C97A7 /* ConnectScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A3FF654C46D7B19B16848A5 /* ConnectScreen.swift */; };
 		C0D58BADB668B6D9F418B2B9 /* membership.json in Resources */ = {isa = PBXBuildFile; fileRef = A64CA110FFDF02DEB00208EC /* membership.json */; };
 		C5022DB3DE1A3E02A63EA928 /* ReaderPrefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7859E17DE04687D8EFC03ED /* ReaderPrefs.swift */; };
+		C5FBB3C91799C15BC56A4926 /* AskLimitsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D21AB8A219460FF9EE4DC75C /* AskLimitsTests.swift */; };
 		C652D6774ECD223197F31745 /* TypographySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C5961325ADAB134DE6885F6 /* TypographySheet.swift */; };
 		C66D9F99ECE56D99EAF440D9 /* BookDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 886FEC7A99AF5B96802DD45E /* BookDetailScreen.swift */; };
 		C7E2AC06CCE6B7526B2965D8 /* DownloadPlanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7455D0B8DF55C8A88BD73138 /* DownloadPlanTests.swift */; };
@@ -103,6 +104,7 @@
 		CDA2BD53B728C2A2D7172A27 /* health.json in Resources */ = {isa = PBXBuildFile; fileRef = 59AA610D06CC7B3DD6D2C9A3 /* health.json */; };
 		CECE516804BEC8E545344F65 /* DownloadPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC54BD5B86C1CB5A3BD5009B /* DownloadPlan.swift */; };
 		D0355C3C8789F93048C71489 /* Wordmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DBC46E706AFB41572F63BBC /* Wordmark.swift */; };
+		D2B62C03D6B3371713CDAEC8 /* AskLimits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF4BF1EBA12FB304E462B83 /* AskLimits.swift */; };
 		D5F266829DBFF9999DEE45A1 /* AskContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 771F5EA8CA2D5F750132ED5E /* AskContract.swift */; };
 		D72310B0386BEE780D3EB192 /* ReadiumStreamer in Frameworks */ = {isa = PBXBuildFile; productRef = 6FCEE435C55AE12E1B9ACCF8 /* ReadiumStreamer */; };
 		D79B4E7DCC357D66F363AEE3 /* UploadInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 771ED48F3450F3D1D1D66D38 /* UploadInbox.swift */; };
@@ -175,6 +177,7 @@
 		59AA610D06CC7B3DD6D2C9A3 /* health.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = health.json; sourceTree = "<group>"; };
 		5A3FF654C46D7B19B16848A5 /* ConnectScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectScreen.swift; sourceTree = "<group>"; };
 		5E6848896DFBDE9C990DC41B /* AskEndpointLineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskEndpointLineTests.swift; sourceTree = "<group>"; };
+		5FF4BF1EBA12FB304E462B83 /* AskLimits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskLimits.swift; sourceTree = "<group>"; };
 		62CC3A7F586C018F9F0E8629 /* ReaderEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderEngineTests.swift; sourceTree = "<group>"; };
 		63655441E1D7CF3EA9EC78B0 /* AskBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskBackend.swift; sourceTree = "<group>"; };
 		64B69A1F31F2BDC65A51C4E3 /* MusaeumClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusaeumClient.swift; sourceTree = "<group>"; };
@@ -232,6 +235,7 @@
 		C8701601C9AB748AF5C99C44 /* AskComposerButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskComposerButton.swift; sourceTree = "<group>"; };
 		CD8B2A577A0BBCF4158B10CF /* ask-disclosure.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ask-disclosure.json"; sourceTree = "<group>"; };
 		CDEED5890DC554CD8562EAB4 /* ReaderModel+Ask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReaderModel+Ask.swift"; sourceTree = "<group>"; };
+		D21AB8A219460FF9EE4DC75C /* AskLimitsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskLimitsTests.swift; sourceTree = "<group>"; };
 		D3BC2EBDAF3E4239A9692C34 /* FilterSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterSheet.swift; sourceTree = "<group>"; };
 		D42FA6C0074B2C0FFDE4EFC9 /* ReaderInsetsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderInsetsTests.swift; sourceTree = "<group>"; };
 		D7505A2DF3FFFE8FDC89E21F /* View+BarCapsule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+BarCapsule.swift"; sourceTree = "<group>"; };
@@ -320,6 +324,7 @@
 				059CE2CAC1D4E85992CC9514 /* AskComposerButtonTests.swift */,
 				E34EF82939B409982F9D9060 /* AskContractTests.swift */,
 				5E6848896DFBDE9C990DC41B /* AskEndpointLineTests.swift */,
+				D21AB8A219460FF9EE4DC75C /* AskLimitsTests.swift */,
 				66EEA7CDDAC1D1C8A83CA343 /* AskSessionTests.swift */,
 				2AAE973C42B53AD813E4C0FB /* BarMarginTests.swift */,
 				9BF9D90F9757172EE9EAE639 /* ClientTests.swift */,
@@ -495,6 +500,7 @@
 			children = (
 				86A53AA3F395E495C20FF2E8 /* AskCitations.swift */,
 				6ECAAEC6092B00DD63BCE423 /* AskEndpointLine.swift */,
+				5FF4BF1EBA12FB304E462B83 /* AskLimits.swift */,
 				E4BA3375527E69CD9D323DF6 /* AskSession.swift */,
 				9FDD0012F3D8415AC1C59F55 /* InitialFraction.swift */,
 				9A68149A33E2EF51B6F08047 /* PDFOpeningReport.swift */,
@@ -692,6 +698,7 @@
 				4CEDD381EEAC86BF3F7C3C8F /* AskComposerButton.swift in Sources */,
 				D5F266829DBFF9999DEE45A1 /* AskContract.swift in Sources */,
 				A7535E43E196F23525C73F83 /* AskEndpointLine.swift in Sources */,
+				D2B62C03D6B3371713CDAEC8 /* AskLimits.swift in Sources */,
 				F3F1F41966EB8BCB64E9D723 /* AskSession.swift in Sources */,
 				E685444FC13241CFDC0A1561 /* AskSheet.swift in Sources */,
 				D88275CC50AA9E968C9A22F3 /* BarMargin.swift in Sources */,
@@ -755,6 +762,7 @@
 				9292FDB8F522A5BABE1F43CC /* AskComposerButtonTests.swift in Sources */,
 				058525E91FECCCAE9AECB2A3 /* AskContractTests.swift in Sources */,
 				2FB1C9D85D01A1D6B7165489 /* AskEndpointLineTests.swift in Sources */,
+				C5FBB3C91799C15BC56A4926 /* AskLimitsTests.swift in Sources */,
 				45C4AC3958E0F96A598544FE /* AskSessionTests.swift in Sources */,
 				09FBF3994BE9FF2F7184439E /* BarMarginTests.swift in Sources */,
 				18B77594E5F98C554440A482 /* ClientTests.swift in Sources */,
