@@ -18,3 +18,16 @@ Before the first run the Mac's row for the scan was set to `0.42` through `PUT /
 **One thing seen and left:** on every open at a page other than the first, Readium reports page 1 once before it reaches the initial page (`reader page=1 of=3`, then `page=3 of=3`). The phone records both, so for that instant the stored position is page 1. A close in that window would reopen on page 1; nothing reaches the Mac either way.
 
 **Not decided here:** a page turn by a finger, and the close by swipe or ✕, need a tap — the owner's frame.
+
+## C2 — the offer and the hint
+
+Live probe of 2026-12-09, `feat/pdf-original-offer`, against the same isolated Mac and scan. `ACTION=refuse` and `ACTION=original` are the detail screen's own instrument (`BookDetailScreen.runOriginalProbe`), since `simctl` can tap no button.
+
+| Run            | What it decides                                                        | The probe's own lines                                                                                                   | Frame            |
+| -------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `pdf-hint`     | AC9: an unmarked stored PDF of a reflowable book shows the hint        | the scan as C1's probe stored it, by `preferredFormat` and so unmarked, the way a pre-slice-8 download is               | `pdf-hint.png`   |
+| `pdf-refuse`   | AC3: the refusal offers _Download the original PDF (464 KB)_           | `reflow refused … no page carries a text layer`, `probe: refuse … transfer=refused(…)`                                  | `pdf-refuse.png` |
+| `pdf-original` | AC4: the offer downloads `format=pdf`, stores `{id}.pdf`, and marks it | `downloaded … format=pdf bytes=464479 cover=7912 original=true`, `probe: original … transfer=done file=….pdf mark=true` | —                |
+| `pdf-marked`   | PV5: the marked original shows no hint on a fresh open                 | `downloads.json`: `("….pdf", True, 464479)`                                                                             | `pdf-marked.png` |
+
+Before `pdf-refuse` the scan's record and file were removed from the simulator's container with the app stopped, so the detail had no download to show.

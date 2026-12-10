@@ -22,6 +22,7 @@
 		1B406E60294F5DE3ECDCBCB7 /* View+BarCapsule.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7505A2DF3FFFE8FDC89E21F /* View+BarCapsule.swift */; };
 		1E390F19DE1A6DE524CD87C6 /* ReportQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = D96643810ECECF2D975534D3 /* ReportQueue.swift */; };
 		1E4DF7769F978772CCF9AE11 /* ReaderScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5590CD7BEEBDDD7E56AC28BD /* ReaderScreen.swift */; };
+		1F4CD74196A26BC4D83F0C97 /* OriginalPDFOffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7772063A3E7D3D07A2C8B3F7 /* OriginalPDFOffer.swift */; };
 		25512185A79BD14C74DAAF76 /* CoverPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 096300ACDD30C93737BCE6D2 /* CoverPipelineTests.swift */; };
 		25CC2F7B41FC162A0BED679D /* ReaderPrefsMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CA5D83C8EFE8FB5659A3736 /* ReaderPrefsMapping.swift */; };
 		269C3160E48D6C20AD1F7AD9 /* AskCitationsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E0E990678D7E2C85818E0FF /* AskCitationsTests.swift */; };
@@ -79,6 +80,7 @@
 		A6AF3F646A4C7FD918CDB616 /* UploadModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ACC2BB482D74A107EE0A5C2 /* UploadModel.swift */; };
 		A7535E43E196F23525C73F83 /* AskEndpointLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ECAAEC6092B00DD63BCE423 /* AskEndpointLine.swift */; };
 		A955D005F98F32B8AC1BD626 /* DownloadsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 705A94184FA87C433B903CA4 /* DownloadsScreen.swift */; };
+		AF97B90E347B8840E1826E50 /* OriginalPDFOfferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73051FFAC0235206BF468601 /* OriginalPDFOfferTests.swift */; };
 		B27BCAA24150CFEB65404255 /* ask-verdict.json in Resources */ = {isa = PBXBuildFile; fileRef = BB4C315E3F3D16FAA5041BCF /* ask-verdict.json */; };
 		B2DD820F69C73961513D06A4 /* ReadiumNavigator in Frameworks */ = {isa = PBXBuildFile; productRef = 25104749B30496EF12C0D950 /* ReadiumNavigator */; };
 		B86A08924D1D774CC4A4C9CA /* reading.json in Resources */ = {isa = PBXBuildFile; fileRef = B371196CB66C88935EAF1104 /* reading.json */; };
@@ -177,10 +179,12 @@
 		6ECAAEC6092B00DD63BCE423 /* AskEndpointLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskEndpointLine.swift; sourceTree = "<group>"; };
 		705A94184FA87C433B903CA4 /* DownloadsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadsScreen.swift; sourceTree = "<group>"; };
 		723F289745B72C243B80E832 /* AskClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskClientTests.swift; sourceTree = "<group>"; };
+		73051FFAC0235206BF468601 /* OriginalPDFOfferTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OriginalPDFOfferTests.swift; sourceTree = "<group>"; };
 		73D5FA4ADC9ED8D63C302BA3 /* ReaderFooterLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderFooterLabel.swift; sourceTree = "<group>"; };
 		7455D0B8DF55C8A88BD73138 /* DownloadPlanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadPlanTests.swift; sourceTree = "<group>"; };
 		771ED48F3450F3D1D1D66D38 /* UploadInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadInbox.swift; sourceTree = "<group>"; };
 		771F5EA8CA2D5F750132ED5E /* AskContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskContract.swift; sourceTree = "<group>"; };
+		7772063A3E7D3D07A2C8B3F7 /* OriginalPDFOffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OriginalPDFOffer.swift; sourceTree = "<group>"; };
 		779BDEE581195B23AE7C0BB5 /* HeaderRevealTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderRevealTests.swift; sourceTree = "<group>"; };
 		7886365170CCE95AD65E3872 /* SSEParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSEParser.swift; sourceTree = "<group>"; };
 		7AD0F2A9BD5D649A1595A6D4 /* import.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = import.json; sourceTree = "<group>"; };
@@ -321,6 +325,7 @@
 				AFD07CD9819EF6B777F0EADE /* LibraryQueryTests.swift */,
 				AAF22FAC813010887FF72620 /* LibraryRequeryTests.swift */,
 				1290B0CBF1415714055A5839 /* LibrarySortTests.swift */,
+				73051FFAC0235206BF468601 /* OriginalPDFOfferTests.swift */,
 				844A97D5482DB39E8D17F835 /* QueueMoveTests.swift */,
 				62CC3A7F586C018F9F0E8629 /* ReaderEngineTests.swift */,
 				BB36927E3785EC48DFC518F2 /* ReaderFooterLabelTests.swift */,
@@ -455,6 +460,7 @@
 				AC54BD5B86C1CB5A3BD5009B /* DownloadPlan.swift */,
 				EB3302895D182A0DB5A577D4 /* DownloadStore.swift */,
 				8AFFAD5FA5ED4645B36A7414 /* LocalPositions.swift */,
+				7772063A3E7D3D07A2C8B3F7 /* OriginalPDFOffer.swift */,
 				E60D5354F3BFF5BF1A1EB76A /* ReadingReporter.swift */,
 				D96643810ECECF2D975534D3 /* ReportQueue.swift */,
 				E2560A771DBF4AD1074DF4EF /* SettingsStore.swift */,
@@ -693,6 +699,7 @@
 				F43AF4504F0943A0B57DC7E5 /* LocalPositions.swift in Sources */,
 				C8AB6A38F37AF361E83DFB63 /* MusaeumApp.swift in Sources */,
 				DE9054036A3365FB6858FED3 /* MusaeumClient.swift in Sources */,
+				1F4CD74196A26BC4D83F0C97 /* OriginalPDFOffer.swift in Sources */,
 				CA2A3AA26C5BF4623D310267 /* Palette.swift in Sources */,
 				5148A3A8EBBE6D270180EAC7 /* Probe.swift in Sources */,
 				537089B808E7DC5173F3C8D0 /* ReaderChrome.swift in Sources */,
@@ -747,6 +754,7 @@
 				7526287B8E561E72C5D5CFFD /* LibraryQueryTests.swift in Sources */,
 				46576BDF9CFF123C195F0EDF /* LibraryRequeryTests.swift in Sources */,
 				E23A2D8E666CF6D9D3A2262E /* LibrarySortTests.swift in Sources */,
+				AF97B90E347B8840E1826E50 /* OriginalPDFOfferTests.swift in Sources */,
 				E4DC404DBA887365DFB519CB /* QueueMoveTests.swift in Sources */,
 				615673F954C482AD2F537F57 /* ReaderEngineTests.swift in Sources */,
 				E1B9DE2223E20EBCC9CC6C9C /* ReaderFooterLabelTests.swift in Sources */,

@@ -133,6 +133,13 @@
 #
 #   TAG=detail DETAIL=<id> ./scripts/live-probe.sh   # the detail with Read, Share and Remove on it
 #
+# A PDF the Mac cannot lay out (C2) has two more, on the same screen: `ACTION=refuse`
+# asks for the reflow and stops at the refusal, so the offer is in the frame, and
+# `ACTION=original` goes on to take it through the model's own call:
+#
+#   TAG=refuse   ACTION=refuse   DETAIL=<id> ./scripts/live-probe.sh   # the refusal and its offer
+#   TAG=original ACTION=original DETAIL=<id> ./scripts/live-probe.sh   # the original adopted, and marked
+#
 # **And the shelf's own screen is a fourth: a row's geometry is a frame's
 # business.** `DownloadsScreen` is behind a `NavigationLink` on the library
 # screen, so `DOWNLOADS=1` pushes the same destination by state instead:
@@ -230,7 +237,7 @@ sleep 1
 # already refuses for a missing base URL. Measured on this slice's first share run,
 # which reported four ordinary lines and no `share` line at all.
 case "${TAG:-}" in
-  share|upload|write|shelf|shelf-add|shelf-remove|shelf-toggle|shelf-move|move-top|move-bottom)
+  share|upload|write|shelf|shelf-add|shelf-remove|shelf-toggle|shelf-move|move-top|move-bottom|refuse|original)
     if [ -z "$ACTION" ]; then
       echo "warning: TAG=$TAG names an action but ACTION is empty — pass ACTION=$TAG" >&2
     fi

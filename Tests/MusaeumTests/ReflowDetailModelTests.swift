@@ -188,6 +188,75 @@ final class ReflowDetailModelTests: XCTestCase {
         XCTAssertTrue(model.canDownload)
     }
 
+    private let pdf = Data("%PDF-1.4 original".utf8)
+
+    private func refusedThenPDF(_ body: Data, pdfStatus: Int = 200) -> (URLRequest) -> StubURLProtocol.Response {
+        { request in
+            if request.url?.path.hasSuffix("/file") == true {
+                if request.url?.query == "format=pdf" { return .init(status: pdfStatus, body: pdfStatus == 200 ? self.pdf : Data(#"{"error":"internal"}"#.utf8)) }
+                return .init(status: 422, body: Data(#"{"error":"cannot reflow","reason":"no page carries a text layer"}"#.utf8))
+            }
+            return request.url?.path.hasSuffix("/cover") == true ? .init(status: 404) : .init(status: 200, body: body)
+        }
+    }
+
+    private func waitWhileWorking(_ model: BookDetailModel) async throws {
+        let deadline = Date().addingTimeInterval(10)
+        while model.transfer == .working, Date() < deadline { try await Task.sleep(for: .milliseconds(20)) }
+    }
+
+    /// PV2, AC4: the offer downloads `format=pdf`, stores `{id}.pdf`, asks for no reflow, and marks the record (PV5).
+    func testTheOriginalAfterARefusalDownloadsThePDFAndMarksIt() async throws {
+        let body = try bookJSON(formats: #"["pdf"]"#, available: true)
+        let book = try decode(body)
+        let downloads = store()
+        let model = model(downloads, refusedThenPDF(body))
+        await model.download(book)
+        guard case .refused = model.transfer else { return XCTFail("expected refused, got \(model.transfer)") }
+        let before = StubURLProtocol.requests.count
+
+        model.startOriginalDownload(book)
+        try await waitWhileWorking(model)
+
+        XCTAssertEqual(model.transfer, .done)
+        let after = StubURLProtocol.requests.dropFirst(before).filter { $0.url?.path.hasSuffix("/file") == true }
+        XCTAssertEqual(after.map { $0.url?.query }, ["format=pdf"])
+        XCTAssertEqual(downloads.fileURL(for: book.id)?.lastPathComponent, "\(book.id).pdf")
+        XCTAssertEqual(try Data(contentsOf: try XCTUnwrap(downloads.fileURL(for: book.id))), pdf)
+        let reopened = DownloadStore(root: roots[0])
+        XCTAssertEqual(reopened.downloaded(book.id)?.originalAfterRefusal, true)
+    }
+
+    /// The offer exists only under a refusal: without one, a call asks the Mac nothing.
+    func testTheOriginalIsNotFetchedWithoutARefusal() async throws {
+        let body = try bookJSON(formats: #"["pdf"]"#, available: true)
+        let book = try decode(body)
+        let model = model(store(), refusedThenPDF(body))
+
+        model.startOriginalDownload(book)
+        try await Task.sleep(for: .milliseconds(150))
+
+        XCTAssertEqual(StubURLProtocol.requests.count, 0)
+        XCTAssertEqual(model.transfer, .idle)
+    }
+
+    /// A failed original goes back to the refusal, so the offer is there to tap again.
+    func testAFailedOriginalReturnsToTheRefusalWithItsOffer() async throws {
+        let body = try bookJSON(formats: #"["pdf"]"#, available: true)
+        let book = try decode(body)
+        let downloads = store()
+        let model = model(downloads, refusedThenPDF(body, pdfStatus: 500))
+        await model.download(book)
+
+        model.startOriginalDownload(book)
+        try await waitWhileWorking(model)
+
+        guard case let .refused(reason) = model.transfer else { return XCTFail("expected refused, got \(model.transfer)") }
+        XCTAssertTrue(reason.contains("no page carries a text layer"), reason)
+        XCTAssertNotNil(model.originalFailure)
+        XCTAssertFalse(downloads.isDownloaded(book.id))
+    }
+
     func testAnOrdinaryBookStillDownloadsItsFirstFormat() async throws {
         let body = try bookJSON(formats: #"["epub", "pdf"]"#, available: false)
         let book = try decode(body)

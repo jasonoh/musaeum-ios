@@ -28,6 +28,9 @@ final class BookDetailModel {
 
     private(set) var phase: Phase = .loading
     private(set) var transfer: Transfer = .idle
+    /// Why the original PDF's download failed, under the refusal it was offered on.
+    /// The refusal itself stays: the offer is still the way in, and a tap retries it.
+    private(set) var originalFailure: String?
     private(set) var cover: Data?
 
     /// The Mac's shelves: `[]` until asked, then the contract's own list.
@@ -98,6 +101,15 @@ final class BookDetailModel {
         case nil:
             Task { await download(book) }
         }
+    }
+
+    /// PV2: after a refusal, the original PDF, as an ordinary `format=pdf` download.
+    /// Only offered while the refusal holds, so it never races the reflow.
+    func startOriginalDownload(_ book: ContractBook) {
+        guard case let .refused(reason) = transfer, book.formats.contains("pdf") else { return }
+        originalFailure = nil
+        transfer = .working
+        Task { await downloadFormat(book, format: "pdf", afterRefusal: reason) }
     }
 
     /// Leaving the screen mid-pass: the reflow poll stops, nothing is adopted.
@@ -195,7 +207,9 @@ final class BookDetailModel {
         }
     }
 
-    private func downloadFormat(_ book: ContractBook, format: String) async {
+    /// `afterRefusal` is the Mac's reason when this is a refused PDF's original: the
+    /// record is marked (PV5), and a failure returns to the refusal with its offer.
+    private func downloadFormat(_ book: ContractBook, format: String, afterRefusal: String? = nil) async {
         transfer = .working
         do {
             let payload = try await client.bookData(id: book.id)
@@ -206,16 +220,21 @@ final class BookDetailModel {
                 payload: payload,
                 book: book,
                 format: format,
-                cover: coverData
+                cover: coverData,
+                originalAfterRefusal: afterRefusal != nil
             )
             transfer = .done
-            Probe.log("downloaded book=\(book.id) format=\(format) bytes=\(record.bytes) cover=\(coverData?.count ?? 0)")
-        } catch let error as ClientError {
-            transfer = .failed(error.description)
-            Probe.log("download failed book=\(book.id) error=\(error)")
+            let original = afterRefusal != nil
+            Probe.log("downloaded book=\(book.id) format=\(format) bytes=\(record.bytes) cover=\(coverData?.count ?? 0) original=\(original)")
         } catch {
-            transfer = .failed(String(describing: error))
-            Probe.log("download failed book=\(book.id) error=\(error)")
+            let message = (error as? ClientError)?.description ?? String(describing: error)
+            if let afterRefusal {
+                transfer = .refused(afterRefusal)
+                originalFailure = message
+            } else {
+                transfer = .failed(message)
+            }
+            Probe.log("download failed book=\(book.id) format=\(format) error=\(error)")
         }
     }
 
@@ -299,6 +318,7 @@ struct BookDetailScreen: View {
             self.model = model
             await model.load(seed: book)
             await model.loadShelves()
+            await runOriginalProbe(model)
             // **The write's own instrument.** `simctl` can tap no check, so
             // `ACTION=shelf-toggle SHELF=<id>` drives the model's own toggle —
             // the same call the sheet makes — and logs the membership before and
@@ -389,6 +409,15 @@ struct BookDetailScreen: View {
                 } label: {
                     Text("Remove the download").font(.footnote)
                 }
+                if let record = downloads.downloaded(book.id),
+                   OriginalPDFOffer.showsReflowHint(
+                       storedFileName: record.fileName,
+                       reflowAvailable: (model.book ?? book).reflow.available,
+                       originalAfterRefusal: record.originalAfterRefusal == true
+                   )
+                {
+                    Text(OriginalPDFOffer.reflowHint).font(.footnote).foregroundStyle(Palette.muted)
+                }
             } else if !model.isRefused {
                 Button {
                     model.startDownload(model.book ?? book)
@@ -411,7 +440,26 @@ struct BookDetailScreen: View {
                 Text(message).font(.footnote).foregroundStyle(Palette.danger)
             case let .refused(message):
                 // A settled answer, not an error to retry: muted, and no button above it.
-                Text("This PDF can't be read on the phone: \(message).").font(.footnote).foregroundStyle(Palette.muted)
+                Text("This PDF can't be laid out for the phone: \(message).").font(.footnote).foregroundStyle(Palette.muted)
+                let current = model.book ?? book
+                if current.formats.contains("pdf") {
+                    Button {
+                        model.startOriginalDownload(current)
+                    } label: {
+                        Label(
+                            OriginalPDFOffer.label(formats: current.formats, fileSizeBytes: current.fileSizeBytes),
+                            systemImage: "doc.richtext"
+                        )
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(Palette.raised, in: .rect(cornerRadius: 12))
+                        .foregroundStyle(Palette.parchment)
+                    }
+                }
+                if let failure = model.originalFailure {
+                    Text(failure).font(.footnote).foregroundStyle(Palette.danger)
+                }
             case let .preparing(state):
                 Text(Self.preparingLine(state)).font(.footnote).foregroundStyle(Palette.muted)
             case .done:
@@ -424,6 +472,28 @@ struct BookDetailScreen: View {
                 Text(shareFailure).font(.footnote).foregroundStyle(Palette.danger)
             }
         }
+    }
+
+    /// **The offer's own instrument** (C2). `simctl` can tap no button, so
+    /// `ACTION=refuse DETAIL=<id>` asks for the reflow and stops at the Mac's
+    /// refusal (the offer is then in the frame), and `ACTION=original` goes on to
+    /// take the offer through the model's own call, the one the button makes.
+    private func runOriginalProbe(_ model: BookDetailModel) async {
+        guard Probe.action == "refuse" || Probe.action == "original" else { return }
+        let current = model.book ?? book
+        await model.download(current)
+        Probe.log("probe: refuse book=\(book.id) transfer=\(model.transfer)")
+        guard Probe.action == "original", model.isRefused else { return }
+        model.startOriginalDownload(current)
+        let deadline = ContinuousClock.now.advanced(by: .seconds(60))
+        while model.transfer == .working, ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+        let record = downloads.downloaded(book.id)
+        Probe.log(
+            "probe: original book=\(book.id) transfer=\(model.transfer) file=\(record?.fileName ?? "nil")"
+                + " mark=\(record?.originalAfterRefusal.map(String.init) ?? "nil") failure=\(model.originalFailure ?? "-")"
+        )
     }
 
     static func preparingLine(_ state: ReflowProgress?) -> String {
