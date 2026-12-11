@@ -84,7 +84,7 @@ In one line: **the reader opens at whichever of the two is further along**, and 
 
 **Why:** the client asks for a book by id and format and never by path (the wire carries no path), so the local file's own name is the client's business; and the app must be able to answer "is this downloaded" without touching the network.
 
-**Deferred: resumable downloads.** The contract supports a single `Range` and the library holds **80 books whose EPUB exceeds 100 MB** (the largest 528 MB — the parent spec's census). Slice 1 fetches whole files and treats a dropped transfer as a failed download. **Revival condition:** one transferred file large enough that restarting it hurts — i.e. the owner reports it, or the first 100 MB+ book is pulled over the tailnet.
+**Deferred: resumable downloads.** The contract supports a single `Range` and the library holds **80 books whose EPUB exceeds 100 MB** (the largest 528 MB — the parent spec's census). Slice 1 fetches whole files and treats a dropped transfer as a failed download. **Revival condition:** one transferred file large enough that restarting it hurts — i.e. the owner reports it, or the first 100 MB+ book is pulled over the tailnet. **Revived and built 2026-12-10 (#14):** a dropped book download keeps what arrived and picks up with `Range: bytes=<have>-`, on the retry and on the next tap; the reflow download stays whole-file. The record is `tasks.md` → _Resumable downloads_ and `docs/evidence/resume/`.
 
 ### CD7 — failure is a surface, not a dialog
 
@@ -156,7 +156,7 @@ The slice-1 count is stated rather than discovered: the owner chose the bigger s
 ## Rejected and deferred, with the condition that would revive them
 
 - **A local library cache (SQLite/SwiftData/JSON).** Rejected (CD3): a second source of truth for data that is one cheap request away. Revived when the library is slow enough to page through on every launch, or when browsing with the Mac asleep is wanted for its own sake.
-- **Resumable downloads** (CD6) — deferred; the wire supports `Range` today, so this is client-only work. Revived by one transfer large enough to hurt.
+- **Resumable downloads** (CD6) — deferred; the wire supports `Range` today, so this is client-only work. Revived by one transfer large enough to hurt. **Revived and built 2026-12-10 (#14)** — see CD6.
 - **Search and filters in the client.** **Revived 2026-09-23 — its own condition fired and it is now slice 3** (`docs/plans/2026-09-23-slice3-search-sort-and-filters.md`: stage 3a sort + search, stage 3b filters). The contract serves both (`q`, `sort`, facets). Deferred to its own slice because the list slice is already the whole downward path; revived the first time the owner reaches for search on the phone and it is not there.
 - **The Mac's `musaeum://` cover semantics on the phone** — not applicable: the phone asks the REST route and decodes `image/jpeg`.
 - **Reading PDF on the phone.** The library holds 1,798 books with a PDF and the wire serves them; Readium can render PDF through a separate navigator and a PDFium/`PDFDocument` factory, which is not wired here. Revived when an owner's book that is PDF-only is wanted on the phone.
