@@ -213,7 +213,7 @@ final class BookDetailModel {
         transfer = .working
         do {
             let payload = try await client.bookData(id: book.id)
-            let (file, _) = try await client.download(id: book.id, format: format)
+            let (file, _) = try await client.download(id: book.id, format: format, partials: downloads.partials)
             let coverData = try? await client.cover(id: book.id, size: "thumb", version: book.cover.version)
             let record = try downloads.adopt(
                 temporaryFile: file,
@@ -227,7 +227,10 @@ final class BookDetailModel {
             let original = afterRefusal != nil
             Probe.log("downloaded book=\(book.id) format=\(format) bytes=\(record.bytes) cover=\(coverData?.count ?? 0) original=\(original)")
         } catch {
-            let message = (error as? ClientError)?.description ?? String(describing: error)
+            var message = (error as? ClientError)?.description ?? String(describing: error)
+            if let kept = downloads.partials.existing(id: book.id, format: format), kept.have > 0 {
+                message += DownloadProgressText.kept(kept)
+            }
             if let afterRefusal {
                 transfer = .refused(afterRefusal)
                 originalFailure = message

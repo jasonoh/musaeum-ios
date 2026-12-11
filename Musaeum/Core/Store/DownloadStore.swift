@@ -45,6 +45,8 @@ final class DownloadStore {
     /// Where a share's staged copy is put, and swept from. Not a store: it holds
     /// at most the file one share is in the middle of handing out.
     private let stagingDirectory: URL
+    /// Book files started and not finished, kept for the next tap to resume.
+    let partials: PartialDownloads
 
     private(set) var downloads: [DownloadedBook] = []
 
@@ -57,7 +59,8 @@ final class DownloadStore {
         indexFile = base.appendingPathComponent("downloads.json")
         booksDirectory = base.appendingPathComponent("Books", isDirectory: true)
         stagingDirectory = ShareStaging.directory(in: base)
-        for directory in [booksDirectory, stagingDirectory] {
+        partials = PartialDownloads(directory: base.appendingPathComponent("Partial", isDirectory: true))
+        for directory in [booksDirectory, stagingDirectory, partials.directory] {
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             // The books are a cache of files that live on the Mac, and a staged
             // share is on its way out; backing up either buys no reader anything
@@ -74,6 +77,8 @@ final class DownloadStore {
         // directory mean what it says: it holds nothing unless a share is in flight
         // *right now*.
         ShareStaging.sweep(stagingDirectory)
+        // A partial nobody came back for in a week goes the same way
+        partials.sweep()
         refresh()
     }
 

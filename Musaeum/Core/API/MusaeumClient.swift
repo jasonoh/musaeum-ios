@@ -322,47 +322,116 @@ struct MusaeumClient: Sendable {
     }
 
     /// Downloads a book to a temporary file the caller owns, and reports the bytes.
-    /// Whole-file only: resumption is deferred (spec CD6), and the contract's
-    /// `Range` support is slice 2's.
-    func download(id: String, format: String) async throws -> (file: URL, bytes: Int) {
-        for attempt in 0...2 {
-            let request = fileRequest(id: id, format: format)
-            do {
-                let (temporary, response) = try await session.download(for: request)
-                guard let http = response as? HTTPURLResponse else { throw ClientError.unreachable("no HTTP response") }
-                switch http.statusCode {
-                case 200:
-                    let size = (try? FileManager.default.attributesOfItem(atPath: temporary.path)[.size] as? Int) ?? nil
-                    return (temporary, size ?? 0)
-                case 206:
-                    return (temporary, 0)
-                default:
-                    if (200..<300).contains(http.statusCode) { return (temporary, 0) }
-                    var failure: ClientError = .server
-                    do {
-                        try Self.mapStatus(http, body: try? Data(contentsOf: temporary))
-                    } catch let error as ClientError {
-                        failure = error
-                    }
-                    if failure.isRetryable, attempt < 2 {
-                        try await Task.sleep(for: .seconds(retryDelay(failure) ?? 1))
-                        continue
-                    }
-                    throw failure
-                }
-            } catch let error as ClientError {
-                if error.isRetryable, attempt < 2 {
-                    try await Task.sleep(for: .seconds(retryDelay(error) ?? 1))
-                    continue
-                }
-                throw error
-            } catch is CancellationError {
-                throw CancellationError()
-            } catch {
-                throw ClientError.unreachable(error.localizedDescription)
+    ///
+    /// **Resumable** (decided 2026-12-10). The bytes go into `partials` as they
+    /// arrive, and the next attempt — this call's own retry, or a later call given
+    /// the same store — asks only for the rest, with `Range: bytes=<have>-`. A `206`
+    /// is trusted only when its `Content-Range` starts at the bytes held and names
+    /// the total the first response gave (`PartialDownloads` says why the total is
+    /// all there is to check). A `416`, or a range that does not match, throws the
+    /// partial away and starts from zero once more; a second refusal is the error.
+    /// Cancelling keeps the partial for the next call.
+    ///
+    /// Three attempts, as before. A transfer that drops after bytes arrived is
+    /// retried; one that fails before any arrived is retried only when the status
+    /// says to (`isRetryable`), as before — a Mac that is off is not asked three
+    /// times over a connection timeout each.
+    func download(
+        id: String,
+        format: String,
+        partials: PartialDownloads = .temporary()
+    ) async throws -> (file: URL, bytes: Int) {
+        var attempt = 0
+        var restarted = false
+        while true {
+            try Task.checkCancellation()
+            let kept = partials.existing(id: id, format: format)
+            var request = fileRequest(id: id, format: format)
+            if let kept, kept.have > 0 {
+                request.setValue("bytes=\(kept.have)-", forHTTPHeaderField: "Range")
             }
+            let outcome = await FileStream.run(session: session, request: request) { response in
+                try Self.openPartial(response, kept: kept, partials: partials, id: id, format: format)
+            }
+            if Task.isCancelled { throw CancellationError() }
+
+            var failure: ClientError
+            // Whether to ask again: what the status says, or — for a transport error,
+            // which `isRetryable` would always call worth it — only when bytes came
+            var retry: Bool? = nil
+            let status = outcome.response?.statusCode
+            if outcome.error is RangeMismatch || (outcome.error == nil && status == 416) {
+                partials.discard(id: id, format: format)
+                if restarted { throw ClientError.rangeNotSatisfiable }
+                restarted = true
+                continue
+            } else if let error = outcome.error as? ClientError {
+                failure = error
+            } else if let error = outcome.error as? URLError {
+                failure = .unreachable(error.localizedDescription)
+                retry = outcome.written > 0
+            } else if let error = outcome.error {
+                // Not the network's: a file that could not be written, which asking again will not fix
+                throw error
+            } else if let http = outcome.response, status == 200 || status == 206 {
+                let bytesURL = partials.bytesURL(id: id, format: format)
+                let size = (try? FileManager.default.attributesOfItem(atPath: bytesURL.path)[.size] as? Int) ?? 0
+                let expected = status == 206 ? kept?.total : Int(http.expectedContentLength)
+                if let expected, expected >= 0, size != expected {
+                    // The connection closed cleanly, short of the end: a drop like any other
+                    failure = .unreachable("the transfer ended at \(size) of \(expected) bytes")
+                    retry = true
+                } else {
+                    return (try partials.finish(id: id, format: format), size)
+                }
+            } else if let http = outcome.response {
+                failure = .server
+                do {
+                    try Self.mapStatus(http, body: outcome.body)
+                } catch let error as ClientError {
+                    failure = error
+                }
+            } else {
+                failure = .unreachable("no HTTP response")
+                retry = false
+            }
+            if retry ?? failure.isRetryable, attempt < 2 {
+                attempt += 1
+                try await Task.sleep(for: .seconds(retryDelay(failure) ?? 1))
+                continue
+            }
+            throw failure
         }
-        throw ClientError.unreachable("the transfer never settled")
+    }
+
+    /// A resumed range that cannot be trusted onto the partial: start over.
+    private struct RangeMismatch: Error {}
+
+    /// Where a response's body goes: a fresh partial for a `200`, the end of the
+    /// kept one for a `206` whose range fits it, memory for anything else.
+    private static func openPartial(
+        _ response: HTTPURLResponse,
+        kept: PartialDownload?,
+        partials: PartialDownloads,
+        id: String,
+        format: String
+    ) throws -> FileHandle? {
+        switch response.statusCode {
+        case 200:
+            let url = try partials.begin(id: id, format: format, total: Int(response.expectedContentLength))
+            return try FileHandle(forWritingTo: url)
+        case 206:
+            guard
+                let kept,
+                let range = ContentRange(response.value(forHTTPHeaderField: "Content-Range")),
+                range.start == kept.have, range.total == kept.total
+            else { throw RangeMismatch() }
+            let handle = try FileHandle(forWritingTo: kept.url)
+            try handle.seekToEnd()
+            return handle
+        default:
+            return nil
+        }
     }
 
     /// `GET /api/books/{id}/file?format=reflow`, polled to its end.
