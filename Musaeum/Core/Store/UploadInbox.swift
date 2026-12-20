@@ -7,9 +7,10 @@ import Foundation
 /// second target plus either an app-group container or a keychain access group.
 /// Measured against this app's own signing, that assumption decided the fork —
 /// App Groups and Keychain Sharing are Apple Developer Program capabilities, the
-/// app is signed with a **free personal team**, and adding either stops the
-/// profile being issued, so the app itself would stop installing on the owner's
-/// iPhone. The simulator ignores provisioning, so every gate in this repo would
+/// app was then signed with a **free personal team**, and adding either would have
+/// stopped the profile being issued, so the app itself would have stopped
+/// installing on the owner's iPhone. (The team has been a paid one since
+/// 2026-12-19, so an extension is possible now; this route still needs none.) The simulator ignores provisioning, so every gate in this repo would
 /// have stayed green while the phone could no longer run the app: a green
 /// instrument over a broken product.
 ///

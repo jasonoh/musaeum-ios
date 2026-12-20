@@ -14,7 +14,7 @@ A reading client for [Musaeum](https://github.com/jasonoh/musaeum-macos). It bro
 [![Swift 6](https://img.shields.io/badge/Swift-6-1c1a17?logo=swift&logoColor=f05138)](docs/building.md)
 [![Readium](https://img.shields.io/badge/reader-Readium-1c1a17)](https://github.com/readium/swift-toolkit)
 [![XcodeGen](https://img.shields.io/badge/project-XcodeGen-1c1a17)](project.yml)
-[![Distribution: build from source](https://img.shields.io/badge/distribution-build%20from%20source-1c1a17)](#-unsigned-and-personal)
+[![Distribution: build from source](https://img.shields.io/badge/distribution-build%20from%20source-1c1a17)](#-personal-builds)
 
 [Features](#-features) · [Getting started](#-getting-started) · [Where it stands](#-where-it-stands) · [Documentation](#-documentation) · [The Mac app](https://github.com/jasonoh/musaeum-macos)
 
@@ -61,9 +61,9 @@ open Musaeum.xcodeproj             # then Run on a simulator or your own iPhone
 
 The server binds the tailnet address only, and there is no LAN or public surface. [`docs/building.md`](docs/building.md) has the command-line build and test recipe, signing, and the simulator destination.
 
-## 🔏 Unsigned and personal
+## 🔏 Personal builds
 
-There is no App Store build, no TestFlight, and no release to download. This is an app built and run on one person's own devices, so treat every build of it as unsigned. It is built with Xcode's **free personal team**, which is enough because the app declares no entitlements. The cost is a provisioning profile that **expires after 7 days** and needs one re-run from Xcode to renew. To build for your own device, put your team in `project.yml` and re-run `xcodegen generate`.
+There is no App Store build, no TestFlight, and no release to download. This is an app built and run on one person's own devices, signed with the owner's Apple Developer Program team. Xcode's free personal team works too, because the app declares no entitlements, but its provisioning profile **expires after 7 days** and needs one re-run from Xcode to renew. To build for your own device, put your team in `project.yml` and re-run `xcodegen generate`.
 
 ## 🧭 Where it stands
 

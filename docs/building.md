@@ -24,11 +24,13 @@ Requires Xcode 27+, XcodeGen (`brew install xcodegen`), and **the Mac app runnin
 
 The `main` ruleset requires `test` to pass before a pull request merges. The contract fixtures under `Tests/Fixtures/contract/` are what the suite decodes; CI does not re-extract them from the Mac repo's `docs/rest-api.md`, so a contract change still reaches this repo by running `scripts/vendor-contract-fixtures.sh`.
 
-## Unsigned build
+## Signing
 
-Nothing here is set up to distribute: **no App Store, no TestFlight, no Ad Hoc or Enterprise profile, no notarisation.** This is an app built and run on one person's own simulator and phone — treat every build of it as unsigned, and as unsuitable for anyone else's device.
+Nothing here is set up to distribute: **no App Store, no TestFlight, no Ad Hoc or Enterprise profile, no notarisation.** This is an app built and run on one person's own simulator and phone — treat every build of it as unsuitable for anyone else's device.
 
-`project.yml` sets `CODE_SIGN_STYLE: Automatic` with a **free personal team** in `DEVELOPMENT_TEAM`, which is what lets a _device_ build get past _"Signing for Musaeum requires a development team"_; simulator builds ignore it. A free team grants no capabilities — and this app declares no entitlements, so it needs none. What it costs is that the profile it issues **expires after 7 days**: the app then refuses to launch until it is re-run once from Xcode. To build for your own device, put **your** team in `project.yml` and re-run `xcodegen generate`.
+`project.yml` sets `CODE_SIGN_STYLE: Automatic` with the owner's **Apple Developer Program team** in `DEVELOPMENT_TEAM`, which is what lets a _device_ build get past _"Signing for Musaeum requires a development team"_; simulator builds ignore it. The profile lasts **a year**. This app declares no entitlements, so a free personal team also works, but its profile **expires after 7 days** and the app then refuses to launch until it is re-run once from Xcode. To build for your own device, put **your** team in `project.yml` and re-run `xcodegen generate`.
+
+**Changing teams means a fresh install.** iOS will not update an app signed by one team with a build from another, so delete the old app first. Open it once with the Mac reachable before you do, so queued progress is sent; its downloads, reader settings and phone-only positions (a PDF read as its original) go with it, and the URL and token have to be entered again.
 
 ## Pointing it at the Mac
 

@@ -56,12 +56,13 @@ targets:
         # **The alternative was a share extension, and it was measured against the
         # owner's signing first:** an extension is a second target, and getting the
         # file across to the app needs either an app-group container or a keychain
-        # access group. Both are Apple Developer Program capabilities, so with the
-        # free personal team this app is signed with today (`DEVELOPMENT_TEAM`
-        # below), adding either stops the profile being issued and **the app itself
-        # — not just the extension — stops installing on the iPhone**. The simulator
-        # ignores provisioning, so the whole gate suite would have stayed green
-        # while the phone could no longer run it. This route needs no entitlement,
+        # access group. Both are Apple Developer Program capabilities, and the app was
+        # then signed with a free personal team, so adding either would have stopped
+        # the profile being issued and **the app itself — not just the extension —
+        # installing on the iPhone**. The simulator ignores provisioning, so the
+        # whole gate suite would have stayed green while the phone could no longer
+        # run it. The team has been a paid one since 2026-12-19 (`DEVELOPMENT_TEAM`
+        # below), so an extension is possible now. This route needs no entitlement,
         # keeps the token in one process, and is what the annex's 4b landed as.
         #
         # The two Kindle formats have no system type, so the app declares them —
@@ -90,7 +91,7 @@ targets:
               public.filename-extension: [azw3]
     settings:
       base:
-        # **The owner's personal team, so the app can run on the phone.**
+        # **The owner's Apple Developer Program team, so the app can run on the phone.**
         # Without a `DEVELOPMENT_TEAM` the generated project signs with
         # `CODE_SIGN_IDENTITY = iPhone Developer` and no team, and a device build
         # stops at *"Signing for Musaeum requires a development team"* — which is
@@ -99,12 +100,12 @@ targets:
         # build settings (invariant 9), so the team lives here and the simulator
         # builds are untouched by it.
         #
-        # A **free** personal team is enough for this app: it declares no
-        # entitlements (no app groups, no push, no associated domains), so there is
-        # no capability the free tier refuses. What it costs is that the profile
-        # expires after **7 days** — the app then refuses to launch and has to be
-        # re-run once from Xcode to renew it.
-        DEVELOPMENT_TEAM: 6WZJ9793G7
+        # Paid since 2026-12-19, so the profile lasts a **year**; the free personal
+        # team before it (a different Apple ID) issued one that expired after 7
+        # days. The app still declares no entitlements. iOS will not update an app
+        # across teams: a phone holding a build from the old team has to delete it
+        # first, and its downloads and phone-only positions go with it.
+        DEVELOPMENT_TEAM: PA4N2B6UW5
         CODE_SIGN_STYLE: Automatic
         # **The app icon is the desktop app's own artwork** — the owner's call, so
         # the two clients read as one product on the home screen. The master

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — 2026-12-19
+
+### Changed
+
+- **The app on your phone lasts a year between installs, not a week.** It is now signed with a paid Apple Developer team instead of a free one. The first install from the new team can't update the old app: open the old one with the Mac reachable so waiting progress is sent, delete it, then install. Downloads, reader settings and the place in any PDF read as its original are lost, and the URL and token need entering again.
+
 ## [Unreleased] — 2026-12-10
 
 ### Added
