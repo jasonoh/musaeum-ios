@@ -30,22 +30,22 @@ MAC="${MUSAEUM_REPO:-$(cd "$HERE/../musaeum-macos" && pwd)}"
 S="${PROBE_ROOT:-$HOME/.hermes/profiles/dev/cache/scratch/ios-probe}"
 PORT="${PROBE_PORT:-8789}"
 BIND="${PROBE_BIND:-$(tailscale ip -4 2>/dev/null | head -n1)}"
-[ -n "$BIND" ] || { echo "set PROBE_BIND to this Mac's tailnet address (tailscale ip -4)" >&2; exit 1; }
+[[ -n "$BIND" ]] || { echo "set PROBE_BIND to this Mac's tailnet address (tailscale ip -4)" >&2; exit 1; }
 TOKEN="${PROBE_TOKEN:-$(cat "$S/token.txt" 2>/dev/null || true)}"
 
-[ -d "$MAC/electron/main/schema/migrations" ] || {
+[[ -d "$MAC/electron/main/schema/migrations" ]] || {
   echo "no Musaeum checkout at $MAC — set MUSAEUM_REPO" >&2
   exit 1
 }
 
 mkdir -p "$S/profile" "$S/library/imports" "$S/library/books" "$S/library/exports"
 
-if [ ! -f "$S/profile/musaeum.db" ]; then
+if [[ ! -f "$S/profile/musaeum.db" ]]; then
   sqlite3 "$S/profile/musaeum.db" < "$MAC/electron/main/schema/migrations/001_initial.sql"
   sqlite3 "$S/profile/musaeum.db" "PRAGMA user_version = 1;"
 fi
 
-if [ -z "$TOKEN" ]; then
+if [[ -z "$TOKEN" ]]; then
   TOKEN="$(openssl rand -hex 32)"
   printf '%s' "$TOKEN" >"$S/token.txt"
 fi
@@ -61,7 +61,7 @@ sqlite3 "$S/profile/musaeum.db" \
 
 # The books. `imports/` is watched with `ignoreInitial: false`, so a file already
 # there is imported on launch — no tap, no picker.
-if [ -z "$(ls -A "$S/library/imports" 2>/dev/null)" ]; then
+if [[ -z "$(ls -A "$S/library/imports" 2>/dev/null)" ]]; then
   "$MAC/sidecar/.venv/bin/python" "$HERE/scripts/seed-epubs.py" "$S/library/imports"
 else
   echo "imports/ already holds $(ls -1 "$S/library/imports" | wc -l | tr -d ' ') file(s) — left alone"
@@ -70,7 +70,7 @@ fi
 # The shelves — after the books, because a shelf names book ids and those exist
 # only once the Mac has imported them.
 count="$(sqlite3 "$S/profile/musaeum.db" "select count(*) from books;" 2>/dev/null || echo 0)"
-if [ "$count" -gt 0 ] && [ ! -f "$S/library/shelves.json" ]; then
+if [[ "$count" -gt 0 ]] && [[ ! -f "$S/library/shelves.json" ]]; then
   "$MAC/sidecar/.venv/bin/python" - "$S" <<'PY'
 import datetime, json, pathlib, sqlite3, sys, uuid
 
@@ -108,7 +108,7 @@ print("shelves: " + ", ".join(f"{s['name']} ({len(s['books'])}) — {s['id']}" f
 PY
   echo "shelves.json written — restart the Mac so adoption lands it"
 else
-  echo "shelves.json: $( [ -f "$S/library/shelves.json" ] && echo "already there, left alone" || echo "not written — the library holds no books yet; run this again once the Mac has imported them")"
+  echo "shelves.json: $( [[ -f "$S/library/shelves.json" ]] && echo "already there, left alone" || echo "not written — the library holds no books yet; run this again once the Mac has imported them")"
 fi
 
 echo

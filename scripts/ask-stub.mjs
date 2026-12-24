@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // A stand-in for a model: OpenAI-compatible, streaming, and honest about what it was sent.
 //
-//   node scripts/ask-stub.mjs [port=8799] [log=/tmp/ask-stub.log]
+//   node scripts/ask-stub.mjs [port=8799] [log=$TMPDIR/ask-stub.log]
 //   STUB_RECALL=weak|unknown|strong   what the recall probe is told (default weak)
 //   STUB_OPENING='…'                  the section opening a `strong` reply quotes
 //
@@ -20,8 +20,11 @@
 // socket close" are read from here and not from the phone.
 import { appendFileSync } from 'node:fs'
 import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
-const [port = '8799', log = '/tmp/ask-stub.log'] = process.argv.slice(2)
+// The log holds whole prompts, so it defaults to this user's own temp folder, not the shared /tmp.
+const [port = '8799', log = join(tmpdir(), 'ask-stub.log')] = process.argv.slice(2)
 const recall = process.env.STUB_RECALL ?? 'weak'
 const opening = process.env.STUB_OPENING ?? ''
 
