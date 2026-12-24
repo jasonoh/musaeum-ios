@@ -8,8 +8,11 @@
 
 A reading client for [Musaeum](https://github.com/jasonoh/musaeum-macos). It browses your library over your tailnet, downloads books into its own storage, reads them where the Mac left off, and sends a book the other way, into the Mac's importer.
 
+[![CI](https://github.com/jasonoh/musaeum-ios/actions/workflows/ci.yml/badge.svg)](https://github.com/jasonoh/musaeum-ios/actions/workflows/ci.yml)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=jasonoh_musaeum-ios&metric=security_rating)](https://sonarcloud.io/summary/overall?id=jasonoh_musaeum-ios)
 [![License: MIT](https://img.shields.io/github/license/jasonoh/musaeum-ios?color=c9a24d)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/jasonoh/musaeum-ios?color=c9a24d)](https://github.com/jasonoh/musaeum-ios/commits/main)
+<br />
 [![iOS 18+](https://img.shields.io/badge/iOS-18%2B-1c1a17?logo=apple&logoColor=white)](docs/building.md)
 [![Swift 6](https://img.shields.io/badge/Swift-6-1c1a17?logo=swift&logoColor=f05138)](docs/building.md)
 [![Readium](https://img.shields.io/badge/reader-Readium-1c1a17)](https://github.com/readium/swift-toolkit)
@@ -70,7 +73,7 @@ There is no App Store build, no TestFlight, and no release to download. This is 
 The loop works end to end: connect, browse, download, read, report the position back, and send a book to the Mac. Shelves, reading queues, PDF-only books (as the Mac's reflow, or as the original PDF when the Mac can't lay one out) and Ask are built on top of it.
 
 - ⚠️ **A PDF the Mac can't lay out reads as its original, without a travelling position.** A PDF the Mac can't lay out confidently (no text layer, as in a scan, or a layout it doesn't trust; about a tenth of the library's PDFs) says why on its detail screen and offers _Download the original PDF_, with its size when that is exact. A PDF on the phone opens in Readium's PDF navigator, page by page, with its page kept on the phone and never sent to the Mac. That includes a PDF-only book downloaded before the reflow existed; remove it and download it again to get the reflowed EPUB, whose position does travel.
-- ⚠️ **Downloads don't resume.** A dropped download starts again. An interrupted upload starts again too, but the Mac names a book it already has instead of making a second copy.
+- ⚠️ **Uploads don't resume.** A dropped book download picks up where it stopped, except the Mac's readable copy of a PDF, which starts again. An interrupted upload starts again too. Sending a book the Mac already has adds a second copy, and the phone says so.
 - ⚠️ **One book at a time**, and no local library cache: the list on screen comes from the Mac.
 - ⚠️ A file that isn't a file on the phone, such as an undownloaded iCloud Drive placeholder, a Photos item or a link, is reported rather than worked around.
 
