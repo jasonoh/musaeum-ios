@@ -21,7 +21,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DOC="${MUSAEUM_DOC:-$ROOT/../musaeum-macos/docs/rest-api.md}"
 OUT="$ROOT/Tests/Fixtures/contract"
 
-if [ ! -f "$DOC" ]; then
+if [[ ! -f "$DOC" ]]; then
     echo "no contract document at $DOC" >&2
     echo "pass it with MUSAEUM_DOC, or clone the Mac repo beside this one as musaeum-macos" >&2
     exit 1
@@ -38,7 +38,7 @@ awk -v out="$OUT" '
 ' "$DOC"
 
 count=$(ls -1 "$OUT"/*.json 2>/dev/null | wc -l | tr -d ' ')
-if [ "$count" -eq 0 ]; then
+if [[ "$count" -eq 0 ]]; then
     echo "no payload blocks found in $DOC — has the document's block format changed?" >&2
     exit 1
 fi

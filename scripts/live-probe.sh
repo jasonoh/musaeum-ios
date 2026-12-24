@@ -219,11 +219,11 @@ BASE=${BASE:-$(cat "$ROOT/base.txt" 2>/dev/null || true)}
 
 die() { echo "$1" >&2; exit 1; }
 
-[ -f "$ROOT/token.txt" ] || die "no $ROOT/token.txt — see this script's header for the server recipe"
+[[ -f "$ROOT/token.txt" ]] || die "no $ROOT/token.txt — see this script's header for the server recipe"
 # A run with no base URL is not a run that failed: the app would come up
 # unconfigured, log nothing, and read as "the probe found nothing".
-[ -n "$BASE" ] || die "no base URL — write the server's address into $ROOT/base.txt, or run with BASE=http://<host>:8788"
-[ -d "$APP" ] || die "no app at $APP — build first: xcodebuild -scheme Musaeum -destination 'id=$DEV' build"
+[[ -n "$BASE" ]] || die "no base URL — write the server's address into $ROOT/base.txt, or run with BASE=http://<host>:8788"
+[[ -d "$APP" ]] || die "no app at $APP — build first: xcodebuild -scheme Musaeum -destination 'id=$DEV' build"
 
 xcrun simctl bootstatus "$DEV" -b >/dev/null 2>&1
 xcrun simctl install "$DEV" "$APP" || die "install failed"
@@ -238,7 +238,7 @@ sleep 1
 # which reported four ordinary lines and no `share` line at all.
 case "${TAG:-}" in
   share|upload|write|shelf|shelf-add|shelf-remove|shelf-toggle|shelf-move|move-top|move-bottom|refuse|original)
-    if [ -z "$ACTION" ]; then
+    if [[ -z "$ACTION" ]]; then
       echo "warning: TAG=$TAG names an action but ACTION is empty — pass ACTION=$TAG" >&2
     fi
     ;;
@@ -254,8 +254,8 @@ rm -f "$CONT/Documents/probe.log"
 # decide. The file keeps its own name, because the name is what the wire carries
 # as `filename`.
 UPLOAD_PATH=""
-if [ -n "${UPLOAD:-}" ]; then
-  [ -f "$UPLOAD" ] || die "no file at $UPLOAD"
+if [[ -n "${UPLOAD:-}" ]]; then
+  [[ -f "$UPLOAD" ]] || die "no file at $UPLOAD"
   mkdir -p "$CONT/Documents/Probe"
   UPLOAD_PATH="$CONT/Documents/Probe/$(basename "$UPLOAD")"
   cp "$UPLOAD" "$UPLOAD_PATH"
@@ -302,9 +302,9 @@ echo "=== staged for a share ==="
 find "$CONT/Library/Application Support/Musaeum/Share" -type f 2>/dev/null | sed "s|$CONT|<container>|"
 echo "(end of the staged listing)"
 
-if [ -n "${SHELF:-}" ]; then
+if [[ -n "${SHELF:-}" ]]; then
   echo "=== the Mac's own count for shelf $SHELF ==="
-  if [ -f "$DB" ]; then
+  if [[ -f "$DB" ]]; then
     sqlite3 "$DB" "select count(*) from shelf_books where shelf_id='$SHELF';" 2>/dev/null || echo "(could not read $DB)"
     # **The queue's order, as the Mac holds it** — the rank is the order, there is
     # no per-book position on the wire, and `shelf_books.position` is the array index
@@ -315,7 +315,7 @@ if [ -n "${SHELF:-}" ]; then
     sqlite3 "$DB" \
       "select group_concat(book_id, ',') from (select book_id from shelf_books where shelf_id='$SHELF' order by position, book_id);" \
       2>/dev/null || echo "(could not read $DB)"
-    if [ -n "${BOOK:-}" ]; then
+    if [[ -n "${BOOK:-}" ]]; then
       echo "=== the Mac's own membership of $BOOK on it (1 = on) ==="
       sqlite3 "$DB" "select count(*) from shelf_books where shelf_id='$SHELF' and book_id='$BOOK';" 2>/dev/null || echo "(could not read $DB)"
     fi
@@ -324,9 +324,9 @@ if [ -n "${SHELF:-}" ]; then
   fi
 fi
 
-if [ -n "${BOOK:-}" ]; then
+if [[ -n "${BOOK:-}" ]]; then
   echo "=== the Mac's own row for $BOOK ==="
-  if [ -f "$DB" ]; then
+  if [[ -f "$DB" ]]; then
     sqlite3 "$DB" \
       "select read_status, ifnull(reading_percent,'(null)'), ifnull(reading_updated_at,'(null)'), ifnull(reading_position,'(null)') from books where id='$BOOK';" \
       2>/dev/null || echo "(could not read $DB)"
