@@ -7,7 +7,7 @@
 ```bash
 xcodegen generate          # project.yml → Musaeum.xcodeproj (committed output; regenerate after adding a file)
 open Musaeum.xcodeproj     # or, from the command line — the destination is an id, never a device name:
-DEV=6CF68F43-7AFB-4651-A166-20F112210DA0   # iPhone 18 Pro on iOS 27.0 (verified 2026-10-14; ids move — `xcrun simctl list devices available`)
+DEV=39D29C73-B2DD-4041-8ECD-46923376D0F9   # iPhone 18 Pro on iOS 27.0 (verified 2026-12-24; ids move — `xcrun simctl list devices available`)
 xcodebuild -project Musaeum.xcodeproj -scheme Musaeum -destination "id=$DEV" build
 xcodebuild -project Musaeum.xcodeproj -scheme Musaeum -destination "id=$DEV" test
 ```
@@ -22,9 +22,9 @@ Requires Xcode 27+, XcodeGen (`brew install xcodegen`), and **the Mac app runnin
 2. Regenerates the project and fails if `Musaeum.xcodeproj` differs from what `project.yml` produces — the committed project must be `project.yml`'s output.
 3. Resolves the simulator by name **and** runtime to an id (iPhone 18 Pro on iOS 27.0, the device verified above), then runs `xcodebuild … -derivedDataPath DD test`, the same command as the recipe above.
 
-`sonar` scans the source with SonarQube Cloud (`sonar-project.properties` says what is analysed). It reports findings on the pull request and does not block a merge.
+`sonar` scans the source with SonarQube Cloud (`sonar-project.properties` says what is analysed). On a pull request it then runs `scripts/sonar-security-gate.ts`, which fails the job on a new security issue or an unreviewed hotspot: fix it, or mark it in Sonar with a reason and re-run the job. Sonar's own check on the pull request is information, not a gate.
 
-The `main` ruleset requires `test` to pass before a pull request merges. The contract fixtures under `Tests/Fixtures/contract/` are what the suite decodes; CI does not re-extract them from the Mac repo's `docs/rest-api.md`, so a contract change still reaches this repo by running `scripts/vendor-contract-fixtures.sh`.
+The `main` ruleset requires `test` and `sonar` to pass before a pull request merges. The contract fixtures under `Tests/Fixtures/contract/` are what the suite decodes; CI does not re-extract them from the Mac repo's `docs/rest-api.md`, so a contract change still reaches this repo by running `scripts/vendor-contract-fixtures.sh`.
 
 ## Signing
 
