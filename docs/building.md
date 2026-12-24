@@ -16,11 +16,13 @@ Requires Xcode 27+, XcodeGen (`brew install xcodegen`), and **the Mac app runnin
 
 ## CI
 
-`.github/workflows/ci.yml` runs one job, `test`, on every pull request and on every push to `main`, on GitHub's `xcode-27` image (Xcode 27.2, the same build as the owner's Mac):
+`.github/workflows/ci.yml` runs two jobs on every pull request and on every push to `main`. `test` runs on GitHub's `xcode-27` image (Xcode 27.2, the same build as the owner's Mac):
 
 1. Installs XcodeGen 2.46.0 from its release, checked against a pinned SHA-256.
 2. Regenerates the project and fails if `Musaeum.xcodeproj` differs from what `project.yml` produces — the committed project must be `project.yml`'s output.
 3. Resolves the simulator by name **and** runtime to an id (iPhone 18 Pro on iOS 27.0, the device verified above), then runs `xcodebuild … -derivedDataPath DD test`, the same command as the recipe above.
+
+`sonar` scans the source with SonarQube Cloud (`sonar-project.properties` says what is analysed). It reports findings on the pull request and does not block a merge.
 
 The `main` ruleset requires `test` to pass before a pull request merges. The contract fixtures under `Tests/Fixtures/contract/` are what the suite decodes; CI does not re-extract them from the Mac repo's `docs/rest-api.md`, so a contract change still reaches this repo by running `scripts/vendor-contract-fixtures.sh`.
 
