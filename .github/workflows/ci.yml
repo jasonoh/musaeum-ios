@@ -90,3 +90,14 @@ jobs:
           exit 1
       - if: env.SONAR_TOKEN != ''
         uses: SonarSource/sonarqube-scan-action@v9
+      # What blocks a merge: no new security issue, no unreviewed hotspot. PRs
+      # only: a push to `main` has already merged, and its scan is what each PR
+      # is compared against. Sonar's own verdict on the PR is information.
+      - if: env.SONAR_TOKEN != '' && github.event_name == 'pull_request'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - if: env.SONAR_TOKEN != '' && github.event_name == 'pull_request'
+        run: node --experimental-strip-types scripts/sonar-security-gate.ts
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
