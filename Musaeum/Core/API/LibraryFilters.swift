@@ -97,6 +97,10 @@ struct LibraryFilters: Equatable, Sendable {
     var authors: Set<String> = []
     var series: Set<String> = []
     var tags: Set<String> = []
+    /// **One person, whoever they wrote with** — the contract's `coAuthor`, set by
+    /// tapping a name on a book's own page. Not `authors`, which matches the whole
+    /// author string and so misses every co-written book.
+    var coAuthor: String?
 
     /// The rating floors the sheet offers: a book's rating is 1…5, so `1` is
     /// every book that has one and `0` is every book at all.
@@ -112,6 +116,19 @@ struct LibraryFilters: Equatable, Sendable {
     /// by four values would be a number that means something else.
     var selectedCount: Int {
         readStatus.count + formats.count + authors.count + series.count + tags.count + (minRating == nil ? 0 : 1)
+            + (coAuthor == nil ? 0 : 1)
+    }
+
+    /// What the bar over the list says. An author is named, because the reader
+    /// arrived by tapping that name and a bare count would not say whose books
+    /// these are.
+    var barLabel: String {
+        guard let coAuthor else {
+            return selectedCount == 1 ? "1 filter on" : "\(selectedCount) filters on"
+        }
+        let others = selectedCount - 1
+        guard others > 0 else { return "Author: \(coAuthor)" }
+        return "Author: \(coAuthor) + \(others) more filter\(others == 1 ? "" : "s")"
     }
 
     var hasRatingFloor: Bool { minRating != nil }
@@ -131,6 +148,7 @@ struct LibraryFilters: Equatable, Sendable {
         append(&items, "tags", tags.sorted())
         append(&items, "formats", formats.map(\.rawValue).sorted())
         append(&items, "readStatus", readStatus.map(\.rawValue).sorted())
+        if let coAuthor { items.append(URLQueryItem(name: "coAuthor", value: coAuthor)) }
         if let minRating { items.append(URLQueryItem(name: "minRating", value: String(minRating))) }
         return items
     }
@@ -191,6 +209,7 @@ struct LibraryFilters: Equatable, Sendable {
             guard !values.isEmpty else { continue }
             tokens.append("\(axis.probeName)=" + values.joined(separator: "|"))
         }
+        if let coAuthor { tokens.append("coauthor=\(coAuthor)") }
         return tokens.joined(separator: ";")
     }
 
@@ -232,6 +251,9 @@ struct LibraryFilters: Equatable, Sendable {
                 filters.minRating = rating
             case "author":
                 filters.authors.formUnion(values)
+            case "coauthor":
+                guard values.count == 1 else { ignored.append(token); continue }
+                filters.coAuthor = values[0]
             case "series":
                 filters.series.formUnion(values)
             case "tag":

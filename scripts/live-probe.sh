@@ -133,6 +133,11 @@
 #
 #   TAG=detail DETAIL=<id> ./scripts/live-probe.sh   # the detail with Read, Share and Remove on it
 #
+# `ACTION=author` on the same screen calls what tapping the last author's name calls,
+# so the page leaves and the log's next line reads `filters=coauthor=<name>`:
+#
+#   TAG=author ACTION=author DETAIL=<id> ./scripts/live-probe.sh
+#
 # A PDF the Mac cannot lay out (C2) has two more, on the same screen: `ACTION=refuse`
 # asks for the reflow and stops at the refusal, so the offer is in the frame, and
 # `ACTION=original` goes on to take it through the model's own call:

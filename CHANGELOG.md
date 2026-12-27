@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — 2026-12-26
+
+### Added
+
+- **Tap an author to see all their books.** On a book's page, each author's name now opens the library showing every book that person wrote, including the ones written with someone else, as on the Mac. It replaces your search and other filters and leaves an open shelf; the bar above the list says _Author: Terry Pratchett_, and _Clear_ brings the whole library back. It needs a Mac app with the same feature; with an older one the author stays plain text.
+
 ## [Unreleased] — 2026-12-19
 
 ### Changed
