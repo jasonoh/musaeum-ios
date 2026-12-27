@@ -14,8 +14,7 @@ concurrency:
 
 jobs:
   test:
-    # The Xcode 27 image: `docs/building.md` requires Xcode 27+, and the image's
-    # Xcode 27.2 (27B52) is the build the owner's Mac runs.
+    # The Xcode 27 image: `docs/building.md` requires Xcode 27+.
     runs-on: xcode-27
     timeout-minutes: 45
     env:
