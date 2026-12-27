@@ -207,10 +207,11 @@
 # the container listing — printed below.
 set -uo pipefail
 
-# iPhone 18 Pro, iOS 27.0 — verified 2026-09-28, after the 26.1 runtime left this
-# machine and took `DE0B5601-…` (the id in AGENTS.md and the README) with it. Moved again
-# (verified 2026-12-24): the iPhone 18 Pro is `39D29C73-…`, and `6CF68F43-…` is gone.
-DEV=${DEVICE:-39D29C73-B2DD-4041-8ECD-46923376D0F9}
+# The simulator, looked up by name and OS because every Mac gives it a different id.
+# `DEVICE=<id>` overrides it.
+SIM_NAME='iPhone 18 Pro'
+SIM_OS='27.0'
+DEV=${DEVICE:-$(xcrun simctl list devices "iOS $SIM_OS" available | sed -nE "s/^ *$SIM_NAME \(([0-9A-F-]{36})\).*/\1/p" | head -n 1)}
 BUNDLE=dev.jasonoh.Musaeum
 ROOT=${PROBE_ROOT:-$HOME/.hermes/profiles/dev/cache/scratch/ios-probe}
 APP=${APP:-$(cd "$(dirname "$0")/.." && pwd)/DD/Build/Products/Debug-iphonesimulator/Musaeum.app}
@@ -223,6 +224,8 @@ DB=${DB:-$ROOT/profile/musaeum.db}
 BASE=${BASE:-$(cat "$ROOT/base.txt" 2>/dev/null || true)}
 
 die() { echo "$1" >&2; exit 1; }
+
+[[ -n "$DEV" ]] || die "no available $SIM_NAME on iOS $SIM_OS — see xcrun simctl list devices available, or pass DEVICE=<id>"
 
 [[ -f "$ROOT/token.txt" ]] || die "no $ROOT/token.txt — see this script's header for the server recipe"
 # A run with no base URL is not a run that failed: the app would come up

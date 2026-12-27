@@ -6,21 +6,25 @@
 
 ```bash
 xcodegen generate          # project.yml → Musaeum.xcodeproj (committed output; regenerate after adding a file)
-open Musaeum.xcodeproj     # or, from the command line — the destination is an id, never a device name:
-DEV=39D29C73-B2DD-4041-8ECD-46923376D0F9   # iPhone 18 Pro on iOS 27.0 (verified 2026-12-24; ids move — `xcrun simctl list devices available`)
-xcodebuild -project Musaeum.xcodeproj -scheme Musaeum -destination "id=$DEV" build
-xcodebuild -project Musaeum.xcodeproj -scheme Musaeum -destination "id=$DEV" test
+open Musaeum.xcodeproj     # or, from the command line — name the simulator and its OS:
+DEST='platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0'   # not an id: every Mac gives its simulators different ones
+xcodebuild -project Musaeum.xcodeproj -scheme Musaeum -destination "$DEST" build
+xcodebuild -project Musaeum.xcodeproj -scheme Musaeum -destination "$DEST" test
 ```
+
+`OS=` is required: a name alone can fail with _Unable to find a device_. If this one does, `xcrun simctl list devices available` shows what the Mac has.
+
+**On your phone:** connect it, open the project in Xcode, pick the phone as the run destination and press Run. See [Signing](#signing) for the team.
 
 Requires Xcode 27+, XcodeGen (`brew install xcodegen`), and **the Mac app running with its server switched on** (Settings → Phone access) for anything that touches the network.
 
 ## CI
 
-`.github/workflows/ci.yml` runs two jobs on every pull request and on every push to `main`. `test` runs on GitHub's `xcode-27` image (Xcode 27.2, the same build as the owner's Mac):
+`.github/workflows/ci.yml` runs two jobs on every pull request and on every push to `main`. `test` runs on GitHub's `xcode-27` image (Xcode 27.2):
 
 1. Installs XcodeGen 2.46.0 from its release, checked against a pinned SHA-256.
 2. Regenerates the project and fails if `Musaeum.xcodeproj` differs from what `project.yml` produces — the committed project must be `project.yml`'s output.
-3. Resolves the simulator by name **and** runtime to an id (iPhone 18 Pro on iOS 27.0, the device verified above), then runs `xcodebuild … -derivedDataPath DD test`, the same command as the recipe above.
+3. Resolves the simulator by name **and** runtime to an id (iPhone 18 Pro on iOS 27.0, the device named above), then runs `xcodebuild … -derivedDataPath DD test`, the same command as the recipe above.
 
 `sonar` scans the source with SonarQube Cloud (`sonar-project.properties` says what is analysed). On a pull request it then runs `scripts/sonar-security-gate.ts`, which fails the job on a new security issue or an unreviewed hotspot: fix it, or mark it in Sonar with a reason and re-run the job. Sonar's own check on the pull request is information, not a gate.
 
