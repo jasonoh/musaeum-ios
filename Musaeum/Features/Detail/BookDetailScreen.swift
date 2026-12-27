@@ -284,6 +284,8 @@ final class BookDetailModel {
 struct BookDetailScreen: View {
     let book: ContractBook
     let library: LibraryModel?
+    /// Leaves this page for the library, showing one person's books.
+    let showAuthor: (String) -> Void
 
     @Environment(SettingsStore.self) private var settings
     @Environment(DownloadStore.self) private var downloads
@@ -322,6 +324,12 @@ struct BookDetailScreen: View {
             await model.load(seed: book)
             await model.loadShelves()
             await runOriginalProbe(model)
+            // `simctl` can tap no name, so `ACTION=author DETAIL=<id>` calls what the
+            // last one calls: the page should leave and the list should be theirs.
+            if Probe.action == "author" {
+                Probe.log("probe: author names=\(book.authorNames.joined(separator: "|"))")
+                if let name = book.authorNames.last { showAuthor(name) }
+            }
             // **The write's own instrument.** `simctl` can tap no check, so
             // `ACTION=shelf-toggle SHELF=<id>` drives the model's own toggle —
             // the same call the sheet makes — and logs the membership before and
@@ -357,9 +365,7 @@ struct BookDetailScreen: View {
                 Text(book.title)
                     .font(.display(22, weight: .semibold))
                     .foregroundStyle(Palette.parchment)
-                if let author = book.author {
-                    Text(author).font(.callout).foregroundStyle(Palette.muted)
-                }
+                authorLine
                 if let series = book.seriesName {
                     Text(series + (book.seriesIndex.map { " #\(Int($0))" } ?? ""))
                         .font(.caption)
@@ -374,6 +380,35 @@ struct BookDetailScreen: View {
                     Text(book.formats.joined(separator: " · ").uppercased())
                         .font(.caption2)
                         .foregroundStyle(Palette.muted)
+                }
+            }
+        }
+    }
+
+    /// One button per person, as on the Mac. A Mac too old to split the names sends
+    /// none, and would ignore the filter, so there the author stays plain text.
+    @ViewBuilder
+    private var authorLine: some View {
+        if book.authorNames.isEmpty {
+            if let author = book.author {
+                Text(author).font(.callout).foregroundStyle(Palette.muted)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(book.authorNames.enumerated()), id: \.offset) { _, name in
+                    Button {
+                        showAuthor(name)
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(name).font(.callout).multilineTextAlignment(.leading)
+                            Image(systemName: "chevron.right").font(.caption2)
+                        }
+                        .padding(.vertical, 6)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Palette.muted)
+                    .accessibilityLabel("Show all books by \(name)")
                 }
             }
         }

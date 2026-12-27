@@ -64,12 +64,13 @@ struct StrictObject {
     func bool(_ key: String) throws -> Bool { try value(key, as: Bool.self) }
     func strings(_ key: String) throws -> [String] { try value(key, as: [String].self) }
 
-    /// **The first of three deliberate exceptions to the always-present rule (invariant 4).**
+    /// **The first of the deliberate exceptions to the always-present rule (invariant 4).**
     /// `shelves` is absent on a Mac older than the shelf slice: the member is not
     /// sent at all, and a required read would throw — taking the whole library
     /// down over a field the reader never sees. Absent and `null` both read as
     /// `[]`, because both spellings mean *this Mac reports no shelves*; every
-    /// other member still throws when its key is missing.
+    /// other member still throws when its key is missing. `authorNames` is read the
+    /// same way, for a Mac older than the author filter.
     func stringsOrEmpty(_ key: String) throws -> [String] {
         let codingKey = AnyCodingKey(key)
         guard container.contains(codingKey) else { return [] }
@@ -308,6 +309,11 @@ struct ContractBook: Decodable, Equatable, Hashable, Identifiable, Sendable {
     let id: String
     let title: String
     let author: String?
+    /// `author` split into the people it names, by the Mac: each is a value `coAuthor`
+    /// accepts. Read through `stringsOrEmpty`, because an older Mac omits it, and that
+    /// Mac also ignores `coAuthor` and answers the whole library. Empty therefore
+    /// means *nothing to tap*, which is right for both.
+    let authorNames: [String]
     let publisher: String?
     let publishedDate: String?
     let language: String?
@@ -348,6 +354,7 @@ struct ContractBook: Decodable, Equatable, Hashable, Identifiable, Sendable {
         id = try o.string("id")
         title = try o.string("title")
         author = try o.optionalString("author")
+        authorNames = try o.stringsOrEmpty("authorNames")
         publisher = try o.optionalString("publisher")
         publishedDate = try o.optionalString("publishedDate")
         language = try o.optionalString("language")

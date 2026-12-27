@@ -501,11 +501,29 @@ final class LibraryModel {
     /// **Leave the shelf:** the whole library, in the sort the reader had.
     func closeShelf() async {
         guard query.shelf != nil else { return }
+        dropScope()
+        scopeNotice = nil
+        await start()
+    }
+
+    /// Out of the shelf, back to the sort that was on before it. The caller re-asks.
+    private func dropScope() {
         query.shelf = nil
         if let prior = priorSort {
             query.sort = prior
             priorSort = nil
         }
+    }
+
+    /// **Every book this person wrote** — the Mac's `filterByAuthor`. It replaces the
+    /// term and every other filter and leaves an open shelf, because any of them left
+    /// on would quietly hide some of the books the tap asked for.
+    func showAuthor(_ name: String) async {
+        let only = LibraryFilters(coAuthor: name)
+        guard query.filters != only || query.isSearching || query.shelf != nil else { return }
+        dropScope()
+        query.text = ""
+        query.filters = only
         scopeNotice = nil
         await start()
     }
@@ -517,11 +535,7 @@ final class LibraryModel {
     /// longer has that shelf. Reached from the scoped 404 and from a probe whose
     /// fresh list has lost the open shelf — both are that one fact.
     private func leaveGoneShelf(name: String) async {
-        query.shelf = nil
-        if let prior = priorSort {
-            query.sort = prior
-            priorSort = nil
-        }
+        dropScope()
         scopeNotice = "“\(name)” is gone from the Mac."
         await start()
     }
@@ -742,7 +756,7 @@ struct LibraryScreen: View {
             .navigationTitle("Musaeum")
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(item: $detail) { book in
-                BookDetailScreen(book: book, library: model)
+                BookDetailScreen(book: book, library: model, showAuthor: showAuthor)
             }
             // The same destination the shelf's own door pushes, reached by state
             // rather than by a tap — one destination, so a probe's frame and the
@@ -1396,8 +1410,9 @@ struct LibraryScreen: View {
     private func filterBar(_ model: LibraryModel) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "line.3.horizontal.decrease")
-            Text(model.activeFilterCount == 1 ? "1 filter on" : "\(model.activeFilterCount) filters on")
+            Text(model.filters.barLabel)
                 .font(.footnote)
+                .lineLimit(1)
             Spacer(minLength: 8)
             Button {
                 Task { await model.clearFilters() }
@@ -1679,6 +1694,13 @@ struct LibraryScreen: View {
         guard model.hasActiveFilters else { return "No book in this library matches “\(term)”." }
         let filters = model.activeFilterCount == 1 ? "1 filter is" : "\(model.activeFilterCount) filters are"
         return "No book matches “\(term)” while \(filters) on."
+    }
+
+    /// A name tapped on a book's page: back to the library, showing that person's books.
+    private func showAuthor(_ name: String) {
+        detail = nil
+        searchText = ""
+        Task { await model?.showAuthor(name) }
     }
 
     /// Clears the field's own text as well as the model's, so the search box is
